@@ -1,358 +1,370 @@
 # AI-Enabled IoT Smart Agriculture Monitoring & Predictive Irrigation System
 
-An end-to-end IoT platform for agricultural monitoring, automated irrigation
-and predictive analytics - built and demonstrated with **virtual hardware
-(Wokwi ESP32)** instead of physical sensors.
+An end-to-end IoT platform that monitors soil and climate conditions, automates
+irrigation with safety interlocks, and estimates future irrigation needs from
+sensor trends.
 
-> **Virtual hardware notice:** this project runs on simulated hardware. No
-> physical ESP32, sensors, relays, pumps or solar panels are required or
-> claimed. All physical-deployment documents are conceptual.
+Built and demonstrated with **virtual hardware**: an ESP32 running in the Wokwi
+simulator, connected to a FastAPI backend, PostgreSQL, Node-RED and Grafana.
 
-Intended repository:
-[Deepshikhakumari25/AI-Enabled-Smart-Agriculture-Monitoring-and-Predictive-Irrigation-System](https://github.com/Deepshikhakumari25/AI-Enabled-Smart-Agriculture-Monitoring-and-Predictive-Irrigation-System)
-(not published yet - Part 2).
+> **Virtual hardware notice:** no physical ESP32, sensors, relays, pump or solar
+> system is required or claimed. The Wokwi project runs the real firmware against
+> simulated peripherals. Physical deployment documents are conceptual.
+
+**Author:** Deepshikha Pankaj - B.Tech, Artificial Intelligence & Data Science
+**GitHub:** [Deepshikhakumari25](https://github.com/Deepshikhakumari25)
 
 ---
 
-## Problem statement
+## 1. Project overview
 
-Small farms often irrigate on fixed schedules. Soil moisture, temperature and
-light change quickly, so fixed schedules waste water and can stress crops.
-Commercial IoT platforms are expensive and cloud-dependent, and a lost
-connection can leave a pump running unattended.
+Small farms often irrigate on a fixed schedule. Soil moisture, temperature and
+light change continuously, so fixed schedules waste water and can stress crops.
+Commercial monitoring platforms are often expensive and cloud-dependent, and a
+lost connection can leave a pump running.
 
-This project builds a free, open-source, edge-first monitoring and irrigation
-system that keeps working when the cloud does not.
+This project is a modular, open-source alternative:
 
-## Objectives
+- An **ESP32 node** reads soil moisture, temperature, humidity and light, drives
+  a pump, fan and grow light, and runs irrigation rules locally.
+- **MQTT** carries telemetry and commands between the device, the backend and the
+  dashboards.
+- A **FastAPI backend** validates messages, stores them in **PostgreSQL**, raises
+  alerts and serves a documented REST API.
+- **Node-RED** provides live monitoring and manual controls; **Grafana** provides
+  historical analytics.
+- A lightweight **predictive baseline** estimates the soil-moisture decline rate
+  and the irrigation time that may be needed.
 
-- Monitor soil moisture, temperature, humidity and light in real time.
-- Transfer data over MQTT and persist it in PostgreSQL.
-- Automate irrigation with hysteresis and hard safety limits.
-- Provide live control (Node-RED) and historical analytics (Grafana).
-- Estimate irrigation need from soil-moisture trends.
-- Detect sensor faults and fail safely.
-- Demonstrate everything on virtual hardware, reproducibly.
+## 2. Project objectives
 
-## Features
+- Smart soil monitoring (soil moisture, temperature, humidity, light).
+- Automated irrigation with hysteresis and hard safety limits.
+- Environmental monitoring and alerting.
+- Reliable MQTT communication with acknowledgements and reconnection.
+- A predictive irrigation baseline with explicit assumptions.
+- Water-use estimation from flow rate and pump runtime.
+- Remote monitoring and manual control through dashboards.
 
-- **Edge automation** with hysteresis, maximum pump runtime, cooldown,
-  emergency stop and manual override.
-- **Safe-by-default irrigation**: invalid soil readings, low tank level or
-  MQTT loss can never leave the pump running indefinitely.
-- **MQTT messaging** with QoS 1, last will, acknowledgements, duplicate
-  command protection and reconnection with backoff.
-- **FastAPI backend** with Pydantic validation, structured logging, Alembic
-  migrations and 11 REST operations.
-- **PostgreSQL** schema for readings, actuator events, irrigation sessions,
-  automation logs, device status and alerts.
-- **Node-RED Dashboard 2.0** flow for gauges, controls, thresholds and alerts.
-- **Grafana** provisioning with 8 SQL dashboards.
-- **Predictive irrigation baseline** (robust soil-moisture decline rate).
-- **Wokwi** ESP32 project with scenario injection over the serial console.
-- **Automated tests** for backend, MQTT integration, performance and firmware
-  logic.
+## 3. Architecture
 
-## Technology stack
-
-| Layer | Technology |
-| --- | --- |
-| Firmware | C++ / Arduino framework, PlatformIO |
-| Virtual hardware | Wokwi ESP32 DevKit V1 |
-| Messaging | Eclipse Mosquitto (MQTT 3.1.1) |
-| Backend | Python, FastAPI, SQLAlchemy 2, Pydantic 2, paho-mqtt |
-| Database | PostgreSQL 16, Alembic migrations |
-| Live dashboard | Node-RED 4 + FlowFuse Dashboard 2.0 |
-| Analytics dashboard | Grafana 11 (PostgreSQL datasource) |
-| Analytics | NumPy, Pandas, scikit-learn (optional demo) |
-| Infrastructure | Docker Compose |
-
-## Architecture
-
-```
-Virtual sensors (Wokwi)
-        |
-      ESP32  ── local failsafe automation ── actuators (pump/fan/light)
-        |
-      MQTT (Mosquitto)
-        |
-    FastAPI backend
-     |          |
-PostgreSQL   automation mirror + alerts
-     |          |
- Node-RED    Grafana
- (control)   (analytics)
+```mermaid
+flowchart TD
+    subgraph HW["Virtual hardware - Wokwi simulation (not a physical deployment)"]
+        S["Soil moisture / DHT22 / LDR"] --> ESP["ESP32 DevKit V1 + firmware"]
+        ESP --> R["Pump / fan / grow-light relay indicators"]
+    end
+    ESP -->|MQTT telemetry, status, alerts| MQ["MQTT broker<br/>Mosquitto (deployment)<br/>Aedes (dev tests)"]
+    MQ -->|subscribe farm/+/+| API["FastAPI backend"]
+    API --> DB[("PostgreSQL")]
+    API -->|control commands| MQ
+    MQ -->|farm/node1/control| ESP
+    DB --> NR["Node-RED Dashboard 2.0<br/>live monitoring + controls"]
+    DB --> G["Grafana<br/>historical analytics"]
+    API --> AUTO["Automation mirror + alerts"]
+    API --> AN["Baseline irrigation analytics"]
+    AUTO --> DB
+    AN --> DB
 ```
 
-Detailed diagrams and the control hierarchy are in
-[`docs/architecture/system-architecture.md`](docs/architecture/system-architecture.md)
-and [`docs/architecture/data-flow.md`](docs/architecture/data-flow.md).
-
-### Control hierarchy (safety first)
+Control hierarchy (safety first):
 
 1. Emergency stop (physical button or MQTT command)
 2. Pump safety interlocks (invalid soil, tank low, max runtime, cooldown)
-3. Manual mode (expires 10 min after MQTT loss)
-4. Edge automatic rules (always available)
+3. Manual mode (expires 10 minutes after MQTT loss)
+4. Edge automatic rules on the ESP32
 5. Backend automation mirror (logs recommendations, syncs thresholds)
 
-## Virtual hardware (Wokwi)
+**Simulation vs. physical deployment:** the ESP32, sensors and relay channels are
+Wokwi virtual parts. The firmware, MQTT broker, backend, database and dashboards
+are real software. No physical field installation exists.
 
-| Function | Wokwi part | ESP32 pin |
+More: [system architecture](docs/architecture/system-architecture.md),
+[data flow](docs/architecture/data-flow.md).
+
+## 4. Technology stack
+
+| Layer | Technology |
+| --- | --- |
+| Microcontroller | ESP32 DevKit V1 |
+| Firmware language | Arduino C++ |
+| Build system | PlatformIO |
+| Hardware simulation | Wokwi |
+| Messaging | MQTT (Mosquitto configuration) |
+| Development broker | Aedes (Node.js, tests/local only) |
+| Backend language | Python 3 |
+| API framework | FastAPI + Pydantic |
+| Database | PostgreSQL |
+| ORM / migrations | SQLAlchemy 2 + Alembic |
+| Live dashboard | Node-RED + FlowFuse Dashboard 2.0 |
+| Analytics dashboard | Grafana |
+| ML tooling | scikit-learn (optional synthetic demo) |
+| Orchestration | Docker Compose |
+| Testing | Pytest, FastAPI TestClient, PlatformIO/Unity |
+
+## 5. Features
+
+Implemented:
+
+- ESP32 firmware with DHT22, soil moisture and LDR acquisition, median filtering
+  and validity checks.
+- Local irrigation automation with hysteresis for pump, fan and grow light.
+- Pump safety: maximum runtime, cooldown, invalid-reading failsafe, tank
+  interlock (logic ready, sensor extension not wired).
+- Emergency stop (button and MQTT) and manual mode with timeout.
+- MQTT with QoS 1, last will/offline status, command deduplication,
+  acknowledgements and reconnect with exponential backoff.
+- FastAPI ingestion worker, REST API, alerts and automation audit log.
+- PostgreSQL schema with Alembic migrations.
+- Irrigation session tracking with estimated water volume.
+- Baseline irrigation prediction and analytics summary.
+- Node-RED dashboard flow and 8 provisioned Grafana dashboards.
+- Docker Compose stack for Mosquitto, PostgreSQL, backend, Node-RED and Grafana.
+- Automated backend, MQTT integration, performance and firmware-logic tests.
+
+## 6. Automation thresholds
+
+| Parameter | ON condition | OFF condition |
 | --- | --- | --- |
-| Soil moisture | potentiometer | GPIO34 (input-only) |
-| Temperature/humidity | DHT22 | GPIO4 |
-| Light | photoresistor module | GPIO35 (input-only) |
-| Pump relay indicator | LED + 1k | GPIO25 |
-| Fan relay indicator | LED + 1k | GPIO26 |
-| Grow light relay indicator | LED + 1k | GPIO27 |
-| Emergency stop | push button | GPIO32 |
+| Soil moisture | Below 30 % | Above 65 % |
+| Temperature | Above 32 °C | Below 28 °C |
+| Light | Below 300 lux | Above 500 lux |
 
-Files: `firmware/diagram.json`, `firmware/wokwi.toml`,
-`firmware/platformio.ini`.
+The gap between ON and OFF is a **hysteresis dead band**: the pump starts below
+30 % and keeps running until 65 %, preventing rapid switching. Invalid readings
+always deactivate an actuator.
 
-Scenario demo commands on the serial monitor:
+Safety interlocks (always active, even in manual mode):
 
-```
-sim scenario dry
-sim scenario wet
-sim scenario hot
-sim scenario dark
-sim scenario sensor-fault
-sim clear
-```
+- Pump maximum runtime (300 s) then cooldown (120 s).
+- Invalid soil reading forces the pump off.
+- Tank level below the minimum blocks the pump (when tank monitoring is enabled).
+- Emergency stop forces all actuators off.
 
-Wokwi's public simulator cannot reach `localhost` of your PC. Use the Wokwi
-IoT Gateway, a public broker, or the clearly-labelled simulator bridge. See
-[`docs/deployment/wokwi-simulation.md`](docs/deployment/wokwi-simulation.md).
+Details: [automation rules](docs/automation/automation-rules.md).
 
-## Repository structure
+## 7. MQTT topics
 
-```
-firmware/          ESP32 firmware, Wokwi circuit, native logic tests
-backend/           FastAPI app, SQLAlchemy models, Alembic, pytest suite
-frontend/
-  nodered/         Dashboard 2.0 flow (importable JSON)
-  grafana/         8 provisioned dashboards
-analytics/         offline ML demo, data/notebooks placeholders
-infrastructure/    Mosquitto, PostgreSQL init, Grafana provisioning, Node-RED image
-extensions/        designed future interfaces (pH, EC, tank, LoRa, ESP-NOW, TinyML, multi-zone)
-tests/             MQTT integration + performance tests
-scripts/           simulator bridge, demo data, dev broker, dashboard generator
-docs/              architecture, deployment, MQTT, automation, analytics, testing
-screenshots/       honest status of captures
-assets/diagrams/   Mermaid sources
-docker-compose.yml
-.env.example
+| Topic | Direction | QoS | Retained | Purpose |
+| --- | --- | --- | --- | --- |
+| `farm/node1/telemetry` | device -> backend | 1 | no | Sensor readings every 5 s |
+| `farm/node1/status` | device -> backend | 1 | yes | Online state; last will publishes offline |
+| `farm/node1/control` | dashboard/backend -> device | 1 | no | Commands (mode, actuator, config, emergency) |
+| `farm/node1/actuators` | device -> backend | 1 | no | Command acknowledgements |
+| `farm/node1/alerts` | device -> backend | 1 | no | Fault and safety alerts |
+
+Telemetry example:
+
+```json
+{
+  "device_id": "node1",
+  "temperature": 29.5,
+  "humidity": 65.0,
+  "soil_moisture": 42.0,
+  "light_intensity": 450,
+  "timestamp": "2026-12-20T10:00:00Z",
+  "firmware_version": "1.0.0",
+  "faults": []
+}
 ```
 
-## Quick start (Windows PowerShell)
+Full payloads: [MQTT topic reference](docs/mqtt/mqtt-topic-reference.md).
+
+## 8. API documentation
+
+Interactive OpenAPI documentation is served at `http://localhost:8000/docs`.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/health` | Database and MQTT health |
+| GET | `/api/v1/sensors/latest` | Latest reading per device |
+| GET | `/api/v1/sensors/history` | Filtered history (device, time, paging) |
+| GET | `/api/v1/devices` | Devices and online state |
+| GET | `/api/v1/actuators` | Latest actuator states |
+| POST | `/api/v1/actuators/control` | Validated actuator command over MQTT |
+| GET | `/api/v1/alerts` | Alerts with resolved filter |
+| GET | `/api/v1/analytics/summary` | Aggregated statistics |
+| GET | `/api/v1/analytics/irrigation-prediction` | Baseline irrigation estimate |
+| GET | `/api/v1/automation/config` | Read thresholds and mode |
+| PUT | `/api/v1/automation/config` | Update and synchronize the device |
+
+Local startup:
+
+```powershell
+Set-Location backend
+..\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
+```
+
+## 9. Installation and execution (Windows PowerShell)
 
 ### Prerequisites
 
 - Python 3.11+ (`py --version`)
-- Node.js 20+ (optional: dev broker, Node-RED)
+- Node.js 20+ (dev broker, Node-RED)
 - Docker Desktop (optional: Mosquitto, PostgreSQL, Node-RED, Grafana)
-- PlatformIO and Wokwi extension for the virtual ESP32
+- PlatformIO and the Wokwi extension for the virtual ESP32
 
-### 1. Configure
+### 9.1 Python environment
 
 ```powershell
-Copy-Item .env.example .env
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r backend\requirements-dev.txt
 ```
 
-### 2. Full stack with Docker
+### 9.2 Firmware build
 
 ```powershell
-docker compose --profile dashboards up -d --build
+Copy-Item firmware\include\secrets.h.example firmware\include\secrets.h
+# edit WiFi / MQTT settings in secrets.h (git-ignored)
+.\.venv\Scripts\python.exe -m pip install platformio
+Set-Location firmware
+..\.venv\Scripts\pio.exe run -e esp32dev
 ```
 
-- API docs: http://localhost:8000/docs
-- Node-RED: http://localhost:1880 (import `frontend/nodered/flows.json`)
-- Grafana: http://localhost:3000 (dashboards auto-provisioned)
+Open `firmware/diagram.json` in VS Code with the Wokwi extension to simulate.
+Wokwi cannot reach your PC's `localhost`; use the Wokwi IoT Gateway, a public
+broker, or the simulator bridge below. See
+[Wokwi simulation](docs/deployment/wokwi-simulation.md).
 
-See [`docs/deployment/docker-deployment.md`](docs/deployment/docker-deployment.md).
+### 9.3 MQTT development broker
 
-### 3. Local development without Docker
-
-Start the lightweight dev MQTT broker:
+The deployment broker is Mosquitto (`docker-compose.yml`). For local tests
+without Docker, a lightweight Aedes broker is included:
 
 ```powershell
 npm install --prefix scripts/dev-broker
 node scripts\dev-broker\broker.js
+# broker on 127.0.0.1:1883
 ```
 
-Then start the backend (SQLite for a quick demo; PostgreSQL is the production
-database):
+### 9.4 Database setup
+
+Production (PostgreSQL through Docker):
+
+```powershell
+Copy-Item .env.example .env
+docker compose up -d postgres
+Set-Location backend
+..\.venv\Scripts\python.exe -m alembic upgrade head
+```
+
+Quick local demo (SQLite - development convenience only, not PostgreSQL):
 
 ```powershell
 $env:DATABASE_URL="sqlite+pysqlite:///./demo.db"
 $env:AUTO_CREATE_TABLES="true"
-$env:MQTT_HOST="127.0.0.1"
 Set-Location backend
 ..\.venv\Scripts\python.exe -m uvicorn app.main:app --port 8000
 ```
 
-Feed it with the simulator bridge (clearly labelled synthetic data):
+Feed the backend with the clearly-labelled simulator bridge:
 
 ```powershell
 .\.venv\Scripts\python.exe scripts\simulator_bridge.py --host 127.0.0.1
 ```
 
-Or seed historical demo data:
+### 9.5 Node-RED import
 
 ```powershell
-$env:DATABASE_URL="sqlite+pysqlite:///./demo.db"
-$env:AUTO_CREATE_TABLES="true"
-.\.venv\Scripts\python.exe scripts\seed_demo_data.py
+docker compose --profile dashboards up -d nodered
 ```
 
-### 4. Firmware
+Open http://localhost:1880, Menu -> Import, select
+`frontend/nodered/flows.json`, confirm the MQTT broker host (`mosquitto` in
+Docker, `localhost` locally), deploy, then open http://localhost:1880/farm.
+
+### 9.6 Grafana provisioning
 
 ```powershell
-Copy-Item firmware\include\secrets.h.example firmware\include\secrets.h
-# edit WiFi and MQTT settings
-Set-Location firmware
-..\.venv\Scripts\pio.exe run -e esp32dev
+docker compose --profile dashboards up -d grafana
 ```
 
-Then open `firmware/diagram.json` in VS Code with the Wokwi extension.
+Grafana at http://localhost:3000 automatically provisions the PostgreSQL
+datasource and the 8 dashboards in `frontend/grafana/dashboards/`.
 
-## MQTT topics
+### 9.7 Full Docker Compose stack
 
-| Topic | Direction | Purpose |
+```powershell
+Copy-Item .env.example .env
+docker compose --profile dashboards up -d --build
+```
+
+> Docker deployment was **not verified** on the development machine (the Docker
+> daemon was unavailable). The Compose configuration is provided but untested
+> here.
+
+## 10. Testing results
+
+Recorded results from the Part 1.5 verification run (development environment,
+Windows 11, Python 3.14, Node.js 26, PlatformIO 6.2.0):
+
+| Suite | Command | Result |
 | --- | --- | --- |
-| `farm/node1/telemetry` | device -> backend | sensor JSON |
-| `farm/node1/status` | device -> backend | online state + last will |
-| `farm/node1/control` | dashboard/backend -> device | commands |
-| `farm/node1/actuators` | device -> backend | command acknowledgements |
-| `farm/node1/alerts` | device -> backend | fault and safety alerts |
+| Backend unit/API | `pytest` in `backend/` | **47 passed** |
+| MQTT integration | `pytest tests/integration` | **5 passed** (incl. broker-restart reconnect) |
+| Performance | `pytest tests/performance -q -s` | **3 passed** |
+| ESP32 firmware build | `pio run -e esp32dev` | **SUCCESS** (RAM 14.5 %, Flash 61.7 %) |
 
-Full payload reference:
-[`docs/mqtt/mqtt-topic-reference.md`](docs/mqtt/mqtt-topic-reference.md).
+Measured performance across recorded runs in that environment:
+`/health` p95 25-28 ms, `/sensors/history` p95 18-32 ms,
+MQTT -> database 36-72 msg/s end-to-end (varies with machine load).
 
-## API documentation
+These are recorded results from one development machine, not production
+benchmarks. The MQTT integration tests use the Aedes development broker;
+Mosquitto runtime behaviour was not verified. Raw logs are in
+`screenshots/Testing/` and [the final test report](docs/testing/final-test-report.md).
 
-Interactive OpenAPI docs at `/docs`. Endpoints:
+## 11. Limitations
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| GET | `/health` | DB and MQTT health |
-| GET | `/api/v1/sensors/latest` | Latest reading per device |
-| GET | `/api/v1/sensors/history` | Filtered history (device, time, paging) |
-| GET | `/api/v1/devices` | Devices and online state |
-| GET | `/api/v1/actuators` | Latest actuator states |
-| POST | `/api/v1/actuators/control` | Send a validated MQTT command |
-| GET | `/api/v1/alerts` | Alerts (resolved filter) |
-| GET | `/api/v1/analytics/summary` | Aggregated statistics |
-| GET | `/api/v1/analytics/irrigation-prediction` | Baseline irrigation estimate |
-| GET | `/api/v1/automation/config` | Read thresholds and mode |
-| PUT | `/api/v1/automation/config` | Update + sync the device |
+- **No physical hardware deployment.** Everything runs on simulated ESP32
+  hardware; no real soil, pump or field measurements exist.
+- **Wokwi simulation was not executed** in the development environment (no
+  Wokwi CLI/account token). The firmware compiles and the project files are
+  ready.
+- **PostgreSQL runtime was not verified** (not installed; Docker unavailable).
+  The Alembic migration was validated by offline PostgreSQL DDL generation.
+- **Docker stack was not executed** (Docker daemon unavailable).
+- **Node-RED dashboard runtime was not verified** (Dashboard 2.0 nodes did not
+  register in the available environment).
+- **Grafana runtime was not verified** (requires Docker + PostgreSQL).
+- **MQTT integration tests used Aedes, not Mosquitto.** Mosquitto executable is
+  blocked by this machine's Application Control policy.
+- **Native firmware unit tests were not executed** (no host C++ compiler).
+- **Predictive irrigation is a baseline**, not a validated agronomic model. It
+  uses a robust soil-moisture trend with stated assumptions and no confidence
+  score.
+- **Water consumption is estimated** from an assumed flow rate and pump runtime;
+  there is no flow meter.
+- **No measured water savings or field accuracy results.**
+- **TLS and API authentication are not implemented** - future security work.
+- Single-zone deployment; threshold changes are not persisted in ESP32 NVS.
 
-Example:
+## 12. Future scope
 
-```powershell
-Invoke-RestMethod "http://127.0.0.1:8000/api/v1/analytics/summary?hours=24"
-```
+- Multi-zone irrigation with per-zone valves and configuration.
+- LoRaWAN for long-range field connectivity.
+- Solar power with a proper MPPT controller and battery protection.
+- Soil pH and EC sensing (with the caveat that they do not measure NPK).
+- Ultrasonic tank-level monitoring.
+- TinyML crop-health and anomaly monitoring.
+- Weather-aware irrigation (rain forecast, evapotranspiration).
+- Production-grade authentication, TLS and OTA firmware updates.
 
-## Dashboards
+Design notes: [roadmap](docs/future-expansion/roadmap.md) and
+[extensions/](extensions/).
 
-- **Node-RED** (`frontend/nodered/flows.json`): live gauges, auto/manual mode,
-  pump/fan/grow-light switches, emergency stop, threshold sliders, alerts,
-  history chart.
-- **Grafana** (`frontend/grafana/dashboards/`): Agriculture Overview, Soil
-  Moisture Trend, Temperature and Humidity, Pump State Timeline, Irrigation
-  History, Estimated Water Usage, Device Health, Alerts and Events.
+## 13. Author
 
-Water usage panels are labelled **estimated**: there is no flow meter; the
-value is configured flow rate x pump runtime.
+**Deepshikha Pankaj**
+B.Tech - Artificial Intelligence & Data Science
 
-## Testing
+GitHub: [https://github.com/Deepshikhakumari25](https://github.com/Deepshikhakumari25)
 
-Executed on the development machine (fresh Part 1.5 verification run):
+Guidance: Umesh Sir.
 
-| Suite | Result |
-| --- | --- |
-| Backend unit/API (`backend/tests`) | **47 passed** |
-| MQTT integration (`tests/integration`) | **5 passed** (includes broker-restart reconnect) |
-| Performance (`tests/performance`) | **3 passed** |
-| ESP32 firmware build | **SUCCESS** (RAM 14.5 %, Flash 61.7 %) |
+## Repository
 
-Measured performance (latest recorded run): `/health` p95 24.7 ms,
-`/sensors/history` p95 31.6 ms, MQTT -> DB 71.8 msg/s end-to-end.
-
-MQTT integration tests use the Aedes development broker. Eclipse Mosquitto is
-the deployment broker; its executable is blocked by this machine's
-Application Control policy, so Mosquitto runtime behaviour is **not** claimed.
-
-Not executed here, with reasons documented in the
-[final test report](docs/testing/final-test-report.md): Wokwi cloud simulation
-(no account/token), Docker stack (daemon unavailable), Grafana/Node-RED
-runtime (no stack / environment terminated node processes), firmware native
-unit tests (no host C++ compiler), PostgreSQL runtime (not installed).
-
-## Verification status
-
-| Capability | Classification |
-| --- | --- |
-| ESP32 firmware build | Implemented and tested (compiles) |
-| Edge automation (hysteresis, pump safety, e-stop, cooldown, tank interlock) | Implemented; ESP32 build passes; native unit tests written but not executed (no host compiler) |
-| MQTT telemetry, commands, acks, dedupe, reconnect | Implemented and tested with the Aedes dev broker |
-| FastAPI REST API and persistence | Implemented and tested (SQLite for tests) |
-| PostgreSQL schema / Alembic migration | Implemented; DDL validated offline; runtime not verified |
-| Wokwi virtual hardware | Project complete; **simulation not executed** (no Wokwi CLI/account token) |
-| Node-RED dashboard | Implemented; static validation only; runtime not verified |
-| Grafana dashboards | Implemented; JSON/SQL statically validated; runtime not verified |
-| Baseline irrigation prediction | Implemented and tested (transparent baseline, not agronomic validation) |
-| Random Forest demo | Implemented; not executed; synthetic data only |
-| pH, EC, tank, LoRa, ESP-NOW, TinyML, multi-zone | Future scope (interface documents) |
-
-## Limitations
-
-- Virtual hardware only: no physical measurements, no real soil, no crop data.
-- Wokwi simulation was not executed in the build environment; firmware
-  compiles and the Wokwi project is complete.
-- The predictive endpoint is a transparent baseline, not a validated
-  agronomic model. The Random Forest demo uses synthetic data only.
-- Water usage is estimated from an assumed flow rate.
-- No TLS or user authentication: deploy behind a reverse proxy before
-  exposing the API.
-- Single-zone deployment; multi-zone is designed, not implemented.
-- SQLite was used for local tests; PostgreSQL-specific runtime behavior was
-  validated only through offline migration DDL generation.
-- Threshold changes are not persisted in ESP32 NVS across reboots.
-
-## Future scope
-
-pH/EC sensing, ultrasonic tank level, LoRa, ESP-NOW, TinyML, crop-health
-classification, multi-zone irrigation, solar power and OTA updates. See
-[`docs/future-expansion/roadmap.md`](docs/future-expansion/roadmap.md) and
-[`extensions/`](extensions/).
-
-## Screenshots
-
-See [`screenshots/README.md`](screenshots/README.md). No screenshots were
-fabricated: text test logs are stored in `screenshots/Testing/`; Wokwi,
-Node-RED and Grafana images are pending because those UIs did not run here.
-
-## Documentation
-
-- [System architecture](docs/architecture/system-architecture.md)
-- [Data flow](docs/architecture/data-flow.md)
-- [MQTT topics](docs/mqtt/mqtt-topic-reference.md)
-- [Automation rules](docs/automation/automation-rules.md)
-- [Wokwi simulation](docs/deployment/wokwi-simulation.md)
-- [Docker deployment](docs/deployment/docker-deployment.md)
-- [Enclosure design](docs/deployment/enclosure-design.md)
-- [Sensor placement](docs/deployment/sensor-placement.md)
-- [Power management](docs/deployment/power-management.md)
-- [Field deployment guide](docs/deployment/field-deployment-guide.md)
-- [Validation plan](docs/testing/validation-plan.md)
-- [Final test report](docs/testing/final-test-report.md)
-- [Analytics](docs/analytics/analytics.md)
-- [Roadmap](docs/future-expansion/roadmap.md)
+https://github.com/Deepshikhakumari25/AI-Enabled-Smart-Agriculture-Monitoring-and-Predictive-Irrigation-System
 
 ## License
 

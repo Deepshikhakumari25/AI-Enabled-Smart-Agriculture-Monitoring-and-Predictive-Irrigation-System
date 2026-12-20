@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend-tests:
+    name: Backend tests (pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r backend/requirements-dev.txt
+      - name: Run backend test suite
+        working-directory: backend
+        run: python -m pytest -q
+
+  mqtt-integration:
+    name: MQTT integration tests (Aedes dev broker)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install Python dependencies
+        run: pip install -r backend/requirements-dev.txt
+      - name: Install development MQTT broker
+        run: npm install --prefix scripts/dev-broker --no-audit --no-fund
+      - name: Run MQTT integration tests
+        run: python -m pytest tests/integration -q
+
+  firmware-build:
+    name: ESP32 firmware build (PlatformIO)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install PlatformIO
+        run: pip install platformio
+      - name: Build firmware
+        working-directory: firmware
+        run: pio run -e esp32dev
+        timeout-minutes: 25
+
+  asset-validation:
+    name: JSON and repository audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate JSON assets
+        run: python scripts/validate_json_assets.py
+      - name: Secret / large-file / broken-link audit
+        run: python scripts/audit_repository.py

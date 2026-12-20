@@ -1,0 +1,77 @@
+{
+  "design": {
+    "theme": "navy / emerald / cyan",
+    "footer": "https://github.com/Deepshikhakumari25/AI-Enabled-Smart-Agriculture-Monitoring-and-Predictive-Irrigation-System"
+  },
+  "linkedin": [
+    {
+      "file": "screenshots/LinkedIn/01-project-cover.png",
+      "width": 1200,
+      "height": 627
+    },
+    {
+      "file": "screenshots/LinkedIn/02-problem-and-solution.png",
+      "width": 1200,
+      "height": 627
+    },
+    {
+      "file": "screenshots/LinkedIn/03-system-architecture.png",
+      "width": 1200,
+      "height": 627
+    },
+    {
+      "file": "screenshots/LinkedIn/04-iot-hardware-simulation.png",
+      "width": 1200,
+      "height": 627
+    },
+    {
+      "file": "screenshots/LinkedIn/05-mqtt-backend-and-dashboard.png",
+      "width": 1200,
+      "height": 627
+    },
+    {
+      "file": "screenshots/LinkedIn/06-smart-irrigation-and-analytics.png",
+      "width": 1200,
+      "height": 627
+    },
+    {
+      "file": "screenshots/LinkedIn/07-project-results-and-future-scope.png",
+      "width": 1200,
+      "height": 627
+    }
+  ],
+  "instagram": [
+    {
+      "file": "screenshots/Instagram/01-project-introduction.png",
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "file": "screenshots/Instagram/02-smart-sensor-monitoring.png",
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "file": "screenshots/Instagram/03-iot-system-architecture.png",
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "file": "screenshots/Instagram/04-predictive-irrigation-automation.png",
+      "width": 1080,
+      "height": 1350
+    },
+    {
+      "file": "screenshots/Instagram/05-complete-project-showcase.png",
+      "width": 1080,
+      "height": 1350
+    }
+  ],
+  "issues": [],
+  "architecture": {
+    "file": "screenshots/Architecture/system-architecture.png",
+    "width": 1600,
+    "height": 900,
+    "note": "conceptual architecture diagram - not an application screenshot"
+  }
+}

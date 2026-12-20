@@ -37,8 +37,9 @@ before marketing the visual features.
   dashboards, docs and evidence were preserved.
 - At the start of this pass the directory was **not a Git repository**
   (`fatal: not a git repository`).
-- A global Git identity is configured (`Deepshikhakumari25
-  <deepshikhapankaj8@gmail.com>`).
+- A global Git identity is configured for the GitHub account
+  `Deepshikhakumari25` (the configured e-mail is intentionally not reproduced
+  in this repository).
 - At the end of this pass a local repository was initialized on branch `main`
   with a single commit. **No remote is configured and nothing was pushed.**
 
