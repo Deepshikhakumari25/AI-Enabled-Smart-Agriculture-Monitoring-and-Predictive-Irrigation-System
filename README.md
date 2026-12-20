@@ -4,12 +4,15 @@ An end-to-end IoT platform that monitors soil and climate conditions, automates
 irrigation with safety interlocks, and estimates future irrigation needs from
 sensor trends.
 
-Built and demonstrated with **virtual hardware**: an ESP32 running in the Wokwi
-simulator, connected to a FastAPI backend, PostgreSQL, Node-RED and Grafana.
+Designed around virtual ESP32 hardware using Wokwi project files. The firmware
+compiles successfully, and backend/MQTT development-broker integration has been
+tested. Wokwi simulation and PostgreSQL, Node-RED and Grafana runtime
+verification remain pending.
 
 > **Virtual hardware notice:** no physical ESP32, sensors, relays, pump or solar
-> system is required or claimed. The Wokwi project runs the real firmware against
-> simulated peripherals. Physical deployment documents are conceptual.
+> system is required or claimed. The Wokwi project is designed to run the real
+> firmware against simulated peripherals. Physical deployment documents are
+> conceptual.
 
 **Author:** Deepshikha Pankaj - B.Tech, Artificial Intelligence & Data Science
 **GitHub:** [Deepshikhakumari25](https://github.com/Deepshikhakumari25)
@@ -29,10 +32,12 @@ This project is a modular, open-source alternative:
   a pump, fan and grow light, and runs irrigation rules locally.
 - **MQTT** carries telemetry and commands between the device, the backend and the
   dashboards.
-- A **FastAPI backend** validates messages, stores them in **PostgreSQL**, raises
-  alerts and serves a documented REST API.
-- **Node-RED** provides live monitoring and manual controls; **Grafana** provides
-  historical analytics.
+- A **FastAPI backend** validates messages, persists them through SQLAlchemy
+  into **PostgreSQL** (the test suite uses SQLite), raises alerts and serves a
+  documented REST API.
+- **Node-RED** and **Grafana** dashboard configurations are provided for live
+  monitoring/manual controls and historical analytics; their runtimes are
+  pending verification.
 - A lightweight **predictive baseline** estimates the soil-moisture decline rate
   and the irrigation time that may be needed.
 
@@ -76,8 +81,9 @@ Control hierarchy (safety first):
 5. Backend automation mirror (logs recommendations, syncs thresholds)
 
 **Simulation vs. physical deployment:** the ESP32, sensors and relay channels are
-Wokwi virtual parts. The firmware, MQTT broker, backend, database and dashboards
-are real software. No physical field installation exists.
+Wokwi virtual parts. The broker, backend, database and dashboards are real
+software components; their runtime verification status is listed under
+Limitations. No physical field installation exists.
 
 More: [system architecture](docs/architecture/system-architecture.md),
 [data flow](docs/architecture/data-flow.md).
@@ -118,9 +124,11 @@ Implemented:
 - PostgreSQL schema with Alembic migrations.
 - Irrigation session tracking with estimated water volume.
 - Baseline irrigation prediction and analytics summary.
-- Node-RED dashboard flow and 8 provisioned Grafana dashboards.
+- Node-RED dashboard flow and 8 Grafana dashboard definitions (provisioning
+  configuration included; runtimes pending verification).
 - Docker Compose stack for Mosquitto, PostgreSQL, backend, Node-RED and Grafana.
-- Automated backend, MQTT integration, performance and firmware-logic tests.
+- Automated backend, MQTT integration and performance tests; firmware logic
+  unit tests are written but require a host C++ compiler to execute.
 
 ## 6. Automation thresholds
 
@@ -279,8 +287,9 @@ Docker, `localhost` locally), deploy, then open http://localhost:1880/farm.
 docker compose --profile dashboards up -d grafana
 ```
 
-Grafana at http://localhost:3000 automatically provisions the PostgreSQL
-datasource and the 8 dashboards in `frontend/grafana/dashboards/`.
+Once the Docker stack is running, Grafana at http://localhost:3000 provisions
+the PostgreSQL datasource and the 8 dashboards from
+`frontend/grafana/dashboards/`.
 
 ### 9.7 Full Docker Compose stack
 
@@ -316,7 +325,7 @@ Mosquitto runtime behaviour was not verified. Raw logs are in
 
 ## 11. Limitations
 
-- **No physical hardware deployment.** Everything runs on simulated ESP32
+- **No physical hardware deployment.** The project targets simulated ESP32
   hardware; no real soil, pump or field measurements exist.
 - **Wokwi simulation was not executed** in the development environment (no
   Wokwi CLI/account token). The firmware compiles and the project files are
