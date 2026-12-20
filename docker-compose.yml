@@ -1,0 +1,111 @@
+name: smart-agriculture
+
+# Lightweight defaults. Start only what you need, e.g.:
+#   docker compose up -d mosquitto postgres backend
+#   docker compose --profile dashboards up -d nodered grafana
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: agri-mosquitto
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+    environment:
+      MQTT_USERNAME: ${MQTT_USERNAME:-}
+      MQTT_PASSWORD: ${MQTT_PASSWORD:-}
+    volumes:
+      - ./infrastructure/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf.template:ro
+      - ./infrastructure/mosquitto/entrypoint.sh:/mosquitto/entrypoint.sh:ro
+      - mosquitto_data:/mosquitto/data
+    entrypoint: ["/bin/sh", "/mosquitto/entrypoint.sh"]
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: agri-postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-farm}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-farm-dev-password}
+      POSTGRES_DB: ${POSTGRES_DB:-farm}
+      GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD:-grafana-readonly}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infrastructure/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-farm} -d ${POSTGRES_DB:-farm}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    container_name: agri-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-farm}:${POSTGRES_PASSWORD:-farm-dev-password}@postgres:5432/${POSTGRES_DB:-farm}
+      MQTT_HOST: mosquitto
+      MQTT_PORT: 1883
+      MQTT_USERNAME: ${MQTT_USERNAME:-}
+      MQTT_PASSWORD: ${MQTT_PASSWORD:-}
+      MQTT_ENABLED: "true"
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      CORS_ORIGINS: ${CORS_ORIGINS:-*}
+      PUMP_FLOW_LITERS_PER_MINUTE: ${PUMP_FLOW_LITERS_PER_MINUTE:-4.0}
+      IRRIGATION_SECONDS_PER_PERCENT: ${IRRIGATION_SECONDS_PER_PERCENT:-30.0}
+      DEVICE_OFFLINE_AFTER_SECONDS: ${DEVICE_OFFLINE_AFTER_SECONDS:-90}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mosquitto:
+        condition: service_started
+
+  nodered:
+    profiles: ["dashboards"]
+    build:
+      context: ./infrastructure/nodered
+    container_name: agri-nodered
+    restart: unless-stopped
+    ports:
+      - "1880:1880"
+    environment:
+      TZ: UTC
+      NODE_RED_CREDENTIAL_SECRET: ${NODE_RED_CREDENTIAL_SECRET:-change-me-nodered-secret}
+    volumes:
+      - nodered_data:/data
+      - ./frontend/nodered:/import:ro
+    depends_on:
+      - mosquitto
+      - backend
+
+  grafana:
+    profiles: ["dashboards"]
+    image: grafana/grafana:11.3.0
+    container_name: agri-grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD:-grafana-readonly}
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./infrastructure/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./frontend/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  mosquitto_data:
+  postgres_data:
+  nodered_data:
+  grafana_data:

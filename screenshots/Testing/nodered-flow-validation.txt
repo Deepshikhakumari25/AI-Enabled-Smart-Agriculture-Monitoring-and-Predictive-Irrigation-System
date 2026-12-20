@@ -1,0 +1,16 @@
+Node-RED flow static validation
+============================================================
+nodes: 57
+unique ids: True
+unknown node types: none
+wires pointing to missing nodes: none
+config references to missing nodes: none
+ui_base present: True
+ui_page present: True
+mqtt broker config present: True
+MQTT topics used: ['farm/node1/actuators', 'farm/node1/alerts', 'farm/node1/control', 'farm/node1/status', 'farm/node1/telemetry']
+topics outside the documented set: none
+dashboard widgets: ['ui_button', 'ui_chart', 'ui_dropdown', 'ui_gauge', 'ui_slider', 'ui_switch', 'ui_text']
+
+Runtime note: the flow was NOT executed in a browser in this
+environment; this is static validation only.

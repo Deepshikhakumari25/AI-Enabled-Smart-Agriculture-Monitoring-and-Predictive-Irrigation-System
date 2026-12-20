@@ -1,0 +1,12 @@
+{
+  "name": "agri-dev-broker",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Lightweight Aedes MQTT broker for local development when Docker/Mosquitto is unavailable. Mosquitto remains the deployment broker.",
+  "scripts": {
+    "start": "node broker.js"
+  },
+  "dependencies": {
+    "aedes": "^0.51.2"
+  }
+}

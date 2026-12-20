@@ -1,0 +1,11 @@
+[wokwi]
+version = 1
+firmware = ".pio/build/esp32dev/firmware.bin"
+elf = ".pio/build/esp32dev/firmware.elf"
+
+[net]
+# Wokwi's public simulator provides internet access through the Wokwi-GUEST WiFi.
+# A broker running on the developer machine is NOT reachable from the public
+# simulator unless the Wokwi IoT Gateway is running locally (see
+# docs/deployment/wokwi-simulation.md). Set MQTT_HOST accordingly in
+# firmware/include/secrets.h.

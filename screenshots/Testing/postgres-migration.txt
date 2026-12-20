@@ -1,0 +1,149 @@
+# Fresh run 2026-12-20T16:00:32.5901255+05:30 - Alembic PostgreSQL DDL generation (offline, no DB connection)
+..\.venv\Scripts\python.exe : INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+At line:1 char:155
++ ... end; $sql = ..\.venv\Scripts\python.exe -m alembic upgrade head --sql ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO  [alembic....PostgresqlImpl.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+BEGIN;
+
+INFO  [alembic.runtime.migration] Generating static SQL
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+CREATE TABLE alembic_version (
+    version_num VARCHAR(32) NOT NULL, 
+    CONSTRAINT alembic_version_pkc PRIMARY KEY (version_num)
+);
+
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, Initial schema for the smart agriculture platform.
+-- Running upgrade  -> 0001
+
+CREATE TABLE sensor_readings (
+    id SERIAL NOT NULL, 
+    device_id VARCHAR(64) NOT NULL, 
+    temperature FLOAT, 
+    humidity FLOAT, 
+    soil_moisture FLOAT, 
+    light_intensity FLOAT, 
+    tank_level FLOAT, 
+    faults JSON DEFAULT '[]' NOT NULL, 
+    device_timestamp TIMESTAMP WITH TIME ZONE, 
+    received_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL, 
+    PRIMARY KEY (id)
+);
+
+CREATE INDEX ix_sensor_readings_device_id ON sensor_readings (device_id);
+
+CREATE INDEX ix_sensor_readings_received_at ON sensor_readings (received_at);
+
+CREATE TABLE actuator_events (
+    id SERIAL NOT NULL, 
+    device_id VARCHAR(64) NOT NULL, 
+    actuator VARCHAR(32) NOT NULL, 
+    action VARCHAR(16) NOT NULL, 
+    source VARCHAR(32) DEFAULT 'manual' NOT NULL, 
+    status VARCHAR(16) DEFAULT 'ack' NOT NULL, 
+    command_id VARCHAR(64), 
+    reason VARCHAR(255), 
+    occurred_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL, 
+    PRIMARY KEY (id)
+);
+
+CREATE INDEX ix_actuator_events_device_id ON actuator_events (device_id);
+
+CREATE INDEX ix_actuator_events_actuator ON actuator_events (actuator);
+
+CREATE INDEX ix_actuator_events_command_id ON actuator_events (command_id);
+
+CREATE TABLE irrigation_history (
+    id SERIAL NOT NULL, 
+    device_id VARCHAR(64) NOT NULL, 
+    started_at TIMESTAMP WITH TIME ZONE NOT NULL, 
+    ended_at TIMESTAMP WITH TIME ZONE, 
+    duration_seconds FLOAT DEFAULT '0' NOT NULL, 
+    estimated_water_liters FLOAT DEFAULT '0' NOT NULL, 
+    trigger VARCHAR(32) DEFAULT 'automation' NOT NULL, 
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL, 
+    PRIMARY KEY (id)
+);
+
+CREATE INDEX ix_irrigation_history_device_id ON irrigation_history (device_id);
+
+CREATE TABLE automation_logs (
+    id SERIAL NOT NULL, 
+    device_id VARCHAR(64) NOT NULL, 
+    rule VARCHAR(64) NOT NULL, 
+    actuator VARCHAR(32) NOT NULL, 
+    recommended_action VARCHAR(16) NOT NULL, 
+    actual_action VARCHAR(16) DEFAULT 'none' NOT NULL, 
+    reason TEXT, 
+    soil_moisture FLOAT, 
+    temperature FLOAT, 
+    light_intensity FLOAT, 
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL, 
+    PRIMARY KEY (id)
+);
+
+CREATE INDEX ix_automation_logs_device_id ON automation_logs (device_id);
+
+CREATE INDEX ix_automation_logs_created_at ON automation_logs (created_at);
+
+CREATE TABLE device_status (
+    device_id VARCHAR(64) NOT NULL, 
+    online BOOLEAN DEFAULT false NOT NULL, 
+    last_seen TIMESTAMP WITH TIME ZONE, 
+    firmware_version VARCHAR(32), 
+    ip_address VARCHAR(64), 
+    rssi INTEGER, 
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL, 
+    PRIMARY KEY (device_id)
+);
+
+CREATE TABLE alerts (
+    id SERIAL NOT NULL, 
+    device_id VARCHAR(64) NOT NULL, 
+    severity VARCHAR(16) DEFAULT 'warning' NOT NULL, 
+    code VARCHAR(64) NOT NULL, 
+    message TEXT NOT NULL, 
+    resolved BOOLEAN DEFAULT false NOT NULL, 
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL, 
+    resolved_at TIMESTAMP WITH TIME ZONE, 
+    PRIMARY KEY (id)
+);
+
+CREATE INDEX ix_alerts_device_id ON alerts (device_id);
+
+CREATE INDEX ix_alerts_code ON alerts (code);
+
+CREATE INDEX ix_alerts_resolved ON alerts (resolved);
+
+CREATE INDEX ix_alerts_created_at ON alerts (created_at);
+
+CREATE TABLE automation_config (
+    id SERIAL NOT NULL, 
+    mode VARCHAR(16) DEFAULT 'auto' NOT NULL, 
+    emergency_stop BOOLEAN DEFAULT false NOT NULL, 
+    soil_on_threshold FLOAT DEFAULT '30' NOT NULL, 
+    soil_off_threshold FLOAT DEFAULT '65' NOT NULL, 
+    temperature_on_threshold FLOAT DEFAULT '32' NOT NULL, 
+    temperature_off_threshold FLOAT DEFAULT '28' NOT NULL, 
+    light_on_threshold FLOAT DEFAULT '300' NOT NULL, 
+    light_off_threshold FLOAT DEFAULT '500' NOT NULL, 
+    pump_max_runtime_seconds INTEGER DEFAULT '300' NOT NULL, 
+    pump_cooldown_seconds INTEGER DEFAULT '120' NOT NULL, 
+    tank_min_level_percent FLOAT DEFAULT '10' NOT NULL, 
+    pump_flow_lpm FLOAT DEFAULT '4' NOT NULL, 
+    irrigation_seconds_per_percent FLOAT DEFAULT '30' NOT NULL, 
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT now() NOT NULL, 
+    PRIMARY KEY (id)
+);
+
+INSERT INTO alembic_version (version_num) VALUES ('0001') RETURNING alembic_version.version_num;
+
+COMMIT;
+
+
+
+Tables rendered: 8 (incl. alembic_version)
+Indexes rendered: 12
+EXIT CODE: 0

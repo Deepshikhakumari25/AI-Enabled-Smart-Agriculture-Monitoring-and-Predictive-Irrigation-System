@@ -1,0 +1,12 @@
+Grafana asset validation
+============================================================
+schema tables: ['actuator_events', 'alerts', 'automation_config', 'automation_logs', 'device_status', 'irrigation_history', 'sensor_readings']
+provisioned datasource uids: ['agri-postgres']
+provisioning path: /var/lib/grafana/dashboards
+dashboard files: 8
+SQL queries checked: 27
+problems: 0
+All dashboard tables/columns exist in the ORM schema.
+
+Runtime note: Grafana was NOT executed in this environment
+(Docker daemon unavailable). This is static validation only.

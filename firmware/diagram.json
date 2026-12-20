@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "author": "Deepshikha Kumari",
+  "editor": "wokwi",
+  "name": "AI Smart Agriculture - Wokwi simulation",
+  "description": "Virtual ESP32 agricultural node: soil moisture, DHT22, LDR and three relay indicators.",
+  "parts": [
+    { "type": "wokwi-esp32-devkit-v1", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-dht22", "id": "dht", "top": -40, "left": -220, "attrs": {} },
+    { "type": "wokwi-potentiometer", "id": "soil", "top": 20, "left": -220, "attrs": { "value": "3100" } },
+    { "type": "wokwi-photoresistor-sensor", "id": "ldr", "top": 130, "left": -220, "attrs": {} },
+    { "type": "wokwi-led", "id": "led_pump", "top": 260, "left": -220, "attrs": { "color": "blue" } },
+    { "type": "wokwi-resistor", "id": "r_pump", "top": 300, "left": -160, "attrs": { "value": "1000" } },
+    { "type": "wokwi-led", "id": "led_fan", "top": 330, "left": -220, "attrs": { "color": "yellow" } },
+    { "type": "wokwi-resistor", "id": "r_fan", "top": 370, "left": -160, "attrs": { "value": "1000" } },
+    { "type": "wokwi-led", "id": "led_light", "top": 400, "left": -220, "attrs": { "color": "green" } },
+    { "type": "wokwi-resistor", "id": "r_light", "top": 440, "left": -160, "attrs": { "value": "1000" } },
+    { "type": "wokwi-pushbutton", "id": "estop", "top": 480, "left": -220, "attrs": { "color": "red" } }
+  ],
+  "connections": [
+    [ "esp:TX0", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX0", "$serialMonitor:TX", "", [] ],
+
+    [ "esp:3V3", "dht:VCC", "red", [] ],
+    [ "esp:GND.1", "dht:GND", "black", [] ],
+    [ "esp:D4", "dht:SDA", "green", [] ],
+
+    [ "esp:3V3", "soil:VCC", "red", [] ],
+    [ "esp:GND.1", "soil:GND", "black", [] ],
+    [ "esp:D34", "soil:SIG", "orange", [] ],
+
+    [ "esp:3V3", "ldr:VCC", "red", [] ],
+    [ "esp:GND.1", "ldr:GND", "black", [] ],
+    [ "esp:D35", "ldr:AO", "purple", [] ],
+
+    [ "esp:D25", "r_pump:1", "blue", [] ],
+    [ "r_pump:2", "led_pump:A", "blue", [] ],
+    [ "led_pump:C", "esp:GND.2", "black", [] ],
+
+    [ "esp:D26", "r_fan:1", "gold", [] ],
+    [ "r_fan:2", "led_fan:A", "gold", [] ],
+    [ "led_fan:C", "esp:GND.2", "black", [] ],
+
+    [ "esp:D27", "r_light:1", "green", [] ],
+    [ "r_light:2", "led_light:A", "green", [] ],
+    [ "led_light:C", "esp:GND.2", "black", [] ],
+
+    [ "esp:D32", "estop:1.l", "red", [] ],
+    [ "esp:GND.2", "estop:2.l", "black", [] ]
+  ],
+  "dependencies": {}
+}

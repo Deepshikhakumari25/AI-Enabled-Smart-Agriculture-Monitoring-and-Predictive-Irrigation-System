@@ -1,0 +1,118 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "description": "Soil moisture history and critical windows.",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Soil moisture trend",
+      "datasource": {
+        "type": "postgres",
+        "uid": "agri-postgres"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 12,
+            "lineWidth": 2,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "agri-postgres"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT received_at AS time, soil_moisture AS \"soil moisture %\" FROM sensor_readings WHERE $__timeFilter(received_at) AND soil_moisture IS NOT NULL ORDER BY received_at;",
+          "refId": "A"
+        }
+      ],
+      "description": "Raw soil moisture readings. Decline-rate analysis feeds the irrigation prediction.",
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "table",
+      "title": "Irrigation-candidate windows (soil below 15%)",
+      "datasource": {
+        "type": "postgres",
+        "uid": "agri-postgres"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 10
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "agri-postgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT received_at, device_id, soil_moisture FROM sensor_readings WHERE $__timeFilter(received_at) AND soil_moisture < 15 ORDER BY received_at DESC LIMIT 100;",
+          "refId": "A"
+        }
+      ],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      }
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": [
+    "smart-agriculture",
+    "iot"
+  ],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Soil Moisture Trend",
+  "uid": "agri-soil-moisture",
+  "version": 1
+}

@@ -1,0 +1,6 @@
+flowchart TD
+    E["1. Emergency stop<br/>(button / MQTT)"] --> S["2. Pump safety interlocks<br/>invalid soil, tank low,<br/>max runtime, cooldown"]
+    S --> M["3. Manual mode<br/>dashboard commands<br/>expires after MQTT loss"]
+    M --> L["4. Edge automatic rules<br/>hysteresis every 1 s"]
+    L --> C["5. Backend automation mirror<br/>logs recommendations,<br/>syncs thresholds"]
+    C --> D["Node-RED / Grafana<br/>observability"]

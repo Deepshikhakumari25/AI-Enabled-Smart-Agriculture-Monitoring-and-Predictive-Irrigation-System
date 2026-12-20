@@ -1,0 +1,24 @@
+sequenceDiagram
+    participant ESP as ESP32 firmware
+    participant MQ as Mosquitto
+    participant API as FastAPI
+    participant DB as PostgreSQL
+    participant NR as Node-RED
+    participant GF as Grafana
+
+    ESP->>MQ: telemetry (QoS1, JSON)
+    MQ->>API: farm/node1/telemetry
+    API->>API: Pydantic validation
+    API->>DB: INSERT sensor_readings
+    API->>DB: upsert device_status
+    API->>DB: alerts + automation_logs
+    DB-->>NR: live queries / MQTT feed
+    DB-->>GF: SQL dashboards
+
+    NR->>MQ: control command (command_id)
+    MQ->>ESP: farm/node1/control
+    ESP->>ESP: validate + dedupe + manual-mode check
+    ESP->>MQ: actuators ack
+    MQ->>API: farm/node1/actuators
+    API->>DB: INSERT actuator_events
+    API->>DB: irrigation_history on pump edges

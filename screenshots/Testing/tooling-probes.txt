@@ -1,0 +1,22 @@
+# Fresh run 2026-12-20T15:54:59.8053353+05:30 - tooling availability probes
+
+## wokwi-cli
+NOT FOUND on PATH
+WOKWI_CLI_TOKEN set: False
+
+## docker
+docker : failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is 
+correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file 
+specified.
+At line:1 char:433
++ ... _TOKEN)"; Add-Content $log "`n## docker"; $d = docker ps 2>&1 | Out-S ...
++                                                    ~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (failed to conne...file specified.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+docker exit code: 1
+
+## host compilers
+none of gcc/g++/clang/clang++/cl/zig/make found
+
+## postgres tools
+psql/pg_ctl/postgres/initdb not found

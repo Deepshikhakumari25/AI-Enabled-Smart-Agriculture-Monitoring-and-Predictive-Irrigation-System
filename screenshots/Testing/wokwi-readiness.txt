@@ -1,0 +1,28 @@
+Wokwi readiness static validation
+============================================================
+diagram version field: 1 (Wokwi requires integer 1)
+editor field: 'wokwi'
+parts: 11, unique ids: True
+  part type wokwi-esp32-devkit-v1: present
+  part type wokwi-dht22: present
+  part type wokwi-potentiometer: present
+  part type wokwi-photoresistor-sensor: present
+  part type wokwi-led: present
+  part type wokwi-resistor: present
+  part type wokwi-pushbutton: present
+connection endpoints referencing unknown parts: none
+  PIN_SOIL_MOISTURE=GPIO34 <-> soil:SIG: OK
+  PIN_DHT=GPIO4 <-> dht:SDA: OK
+  PIN_LDR=GPIO35 <-> ldr:AO: OK
+  PIN_PUMP_RELAY=GPIO25 <-> r_pump:1: OK
+  PIN_FAN_RELAY=GPIO26 <-> r_fan:1: OK
+  PIN_GROW_LIGHT_RELAY=GPIO27 <-> r_light:1: OK
+  PIN_EMERGENCY_STOP=GPIO32 <-> estop:1.l: OK
+serial monitor wired: yes
+
+wokwi.toml
+  firmware: .pio/build/esp32dev/firmware.bin exists=True
+  elf: .pio/build/esp32dev/firmware.elf exists=True
+
+Note: part pin names were checked against public Wokwi example diagrams;
+the simulation itself was NOT executed (no Wokwi CLI/account token).

@@ -1,0 +1,22 @@
+flowchart TD
+    subgraph V["Virtual hardware (Wokwi)"]
+        S1["Soil moisture<br/>potentiometer GPIO34"]
+        S2["DHT22<br/>GPIO4"]
+        S3["LDR<br/>GPIO35"]
+        E["ESP32 DevKit V1"]
+        A["Relay indicators<br/>pump GPIO25 / fan GPIO26 / light GPIO27"]
+        S1 --> E
+        S2 --> E
+        S3 --> E
+        E --> A
+    end
+    E -->|MQTT publish| M["Mosquitto broker<br/>:1883"]
+    M -->|subscribe farm/+/telemetry| B["FastAPI backend<br/>:8000"]
+    B --> DB[("PostgreSQL<br/>:5432")]
+    B -->|control commands| M
+    M -->|farm/node1/control| E
+    DB --> NR["Node-RED Dashboard 2.0<br/>:1880"]
+    DB --> G["Grafana<br/>:3000"]
+    NR -->|validated MQTT commands| M
+    B --> AN["Baseline analytics<br/>irrigation prediction"]
+    AN --> DB
