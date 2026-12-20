@@ -1,0 +1,11 @@
+analytics\training\train_random_forest.py:7: * No real farm data is used.
+backend\app\analytics\predictor.py:6: validated crop model, so no confidence score is reported. All outputs are
+docs\analytics\analytics.md:25: 8. Report OLS R2 of the window as a fit-quality indicator (not a confidence score).
+docs\analytics\analytics.md:39: ## Why no confidence score
+docs\deployment\wokwi-simulation.md:81: `test.mosquitto.org`) for a connectivity demo. Do not send real farm data.
+docs\finalization\part-1.5-readiness-report.md:191: confidence score.
+docs\finalization\part-1.5-readiness-report.md:200: - Claims audit (`water savings`, `battery life`, `validated model`,
+docs\finalization\part-1.5-readiness-report.md:201: `high accuracy`, `confidence score`, ...) found only disclaimers, no
+docs\social-media\linkedin-caption.md:20: **Honest limitations:** the project uses virtual hardware (Wokwi); no physical field deployment exists. The Wokwi, Grafana and Node-RED runtimes were not verified on my machine, MQTT tests used the Aedes development broker rather than Mosquitto, PostgreSQL runtime was not available, and the irrigation prediction is a transparent baseline, not a validated agronomic model. Water use is estimated from an assumed flow rate - I have no measured water savings to claim.
+docs\testing\battery-runtime-estimation.md:34: Claiming "X days of battery life" without measurement would be fabrication.
+README.md:338: - **No measured water savings or field accuracy results.**
