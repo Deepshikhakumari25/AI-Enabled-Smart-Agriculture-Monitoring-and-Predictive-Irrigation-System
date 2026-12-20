@@ -1,19 +1,19 @@
 Manifest footer URL: https://github.com/Deepshikhakumari25/AI-Enabled-Smart-Agriculture-Monitoring-and-Predictive-Irrigation-System
 Manifest footer URL matches the target repository: True
 LinkedIn: 7 PNG files (expected 7)
-  OK 01-project-cover.png                         1200x627 colors=2609   stddev= 40.3
-  OK 02-problem-and-solution.png                  1200x627 colors=1552   stddev= 36.3
-  OK 03-system-architecture.png                   1200x627 colors=2179   stddev= 29.6
-  OK 04-iot-hardware-simulation.png               1200x627 colors=2440   stddev= 32.4
-  OK 05-mqtt-backend-and-dashboard.png            1200x627 colors=2111   stddev= 29.7
-  OK 06-smart-irrigation-and-analytics.png        1200x627 colors=2080   stddev= 32.3
-  OK 07-project-results-and-future-scope.png      1200x627 colors=2251   stddev= 29.0
+  OK 01-project-cover.png                         1200x627 colors=2774   stddev= 40.6
+  OK 02-problem-and-solution.png                  1200x627 colors=1797   stddev= 36.6
+  OK 03-system-architecture.png                   1200x627 colors=2795   stddev= 30.2
+  OK 04-iot-hardware-simulation.png               1200x627 colors=2728   stddev= 32.7
+  OK 05-mqtt-backend-and-dashboard.png            1200x627 colors=4397   stddev= 85.9
+  OK 06-smart-irrigation-and-analytics.png        1200x627 colors=1976   stddev= 32.0
+  OK 07-project-results-and-future-scope.png      1200x627 colors=8470   stddev= 70.9
 Instagram: 5 PNG files (expected 5)
-  OK 01-project-introduction.png                  1080x1350 colors=2552   stddev= 34.0
-  OK 02-smart-sensor-monitoring.png               1080x1350 colors=2234   stddev= 26.4
-  OK 03-iot-system-architecture.png               1080x1350 colors=1619   stddev= 28.4
-  OK 04-predictive-irrigation-automation.png      1080x1350 colors=2152   stddev= 29.4
-  OK 05-complete-project-showcase.png             1080x1350 colors=3122   stddev= 30.5
+  OK 01-project-introduction.png                  1080x1350 colors=2893   stddev= 34.3
+  OK 02-smart-sensor-monitoring.png               1080x1350 colors=2394   stddev= 26.6
+  OK 03-iot-system-architecture.png               1080x1350 colors=1976   stddev= 28.7
+  OK 04-predictive-irrigation-automation.png      1080x1350 colors=4604   stddev= 70.1
+  OK 05-complete-project-showcase.png             1080x1350 colors=3366   stddev= 30.7
 
 All 12 graphics: correct dimensions, valid PNG, non-blank, all distinct.
 GRAPHICS AUDIT: PASS

@@ -1,22 +1,26 @@
 [
   {
     "id": "ui-base-1",
-    "type": "ui_base",
+    "type": "ui-base",
     "name": "Smart Agriculture",
     "showTitle": true,
     "dateFormat": "YYYY-MM-DD",
-    "sidebar": { "show": true }
+    "sidebar": {
+      "show": true
+    },
+    "path": "/dashboard"
   },
   {
     "id": "ui-page-1",
-    "type": "ui_page",
+    "type": "ui-page",
     "name": "Farm Dashboard",
     "ui": "ui-base-1",
-    "path": "/farm"
+    "path": "/farm",
+    "theme": "ui-theme-1"
   },
   {
     "id": "grp-sensors",
-    "type": "ui_group",
+    "type": "ui-group",
     "name": "Live sensors",
     "page": "ui-page-1",
     "width": "6",
@@ -25,7 +29,7 @@
   },
   {
     "id": "grp-controls",
-    "type": "ui_group",
+    "type": "ui-group",
     "name": "Controls",
     "page": "ui-page-1",
     "width": "6",
@@ -34,7 +38,7 @@
   },
   {
     "id": "grp-thresholds",
-    "type": "ui_group",
+    "type": "ui-group",
     "name": "Threshold configuration",
     "page": "ui-page-1",
     "width": "6",
@@ -43,7 +47,7 @@
   },
   {
     "id": "grp-alerts",
-    "type": "ui_group",
+    "type": "ui-group",
     "name": "Alerts",
     "page": "ui-page-1",
     "width": "6",
@@ -52,7 +56,7 @@
   },
   {
     "id": "grp-history",
-    "type": "ui_group",
+    "type": "ui-group",
     "name": "History",
     "page": "ui-page-1",
     "width": "12",
@@ -87,7 +91,11 @@
     "inputs": 0,
     "x": 120,
     "y": 120,
-    "wires": [["json-telemetry"]]
+    "wires": [
+      [
+        "json-telemetry"
+      ]
+    ]
   },
   {
     "id": "json-telemetry",
@@ -99,7 +107,11 @@
     "pretty": false,
     "x": 320,
     "y": 120,
-    "wires": [["fn-telemetry"]]
+    "wires": [
+      [
+        "fn-telemetry"
+      ]
+    ]
   },
   {
     "id": "fn-telemetry",
@@ -116,24 +128,38 @@
     "x": 520,
     "y": 120,
     "wires": [
-      ["gauge-soil", "chart-history"],
-      ["gauge-temp"],
-      ["gauge-humidity"],
-      ["gauge-light"],
-      ["text-updated"]
+      [
+        "gauge-soil",
+        "chart-history"
+      ],
+      [
+        "gauge-temp"
+      ],
+      [
+        "gauge-humidity"
+      ],
+      [
+        "gauge-light"
+      ],
+      [
+        "text-updated"
+      ]
     ]
   },
   {
     "id": "gauge-soil",
-    "type": "ui_gauge",
+    "type": "ui-gauge",
     "z": "flow-agri",
-    "g": "grp-sensors",
     "name": "Soil moisture",
     "label": "Soil moisture",
     "format": "{{value}} %",
     "min": 0,
     "max": 100,
-    "colors": ["#ca3838", "#e6e600", "#009444"],
+    "colors": [
+      "#ca3838",
+      "#e6e600",
+      "#009444"
+    ],
     "seg1": "30",
     "seg2": "65",
     "height": "6",
@@ -142,19 +168,46 @@
     "className": "",
     "x": 760,
     "y": 80,
-    "wires": []
+    "wires": [],
+    "group": "grp-sensors",
+    "segments": [
+      {
+        "from": "0",
+        "color": "#ca3838",
+        "text": "",
+        "textType": "label"
+      },
+      {
+        "from": "30",
+        "color": "#e6e600",
+        "text": "",
+        "textType": "label"
+      },
+      {
+        "from": "65",
+        "color": "#009444",
+        "text": "",
+        "textType": "label"
+      }
+    ],
+    "sizeThickness": "12",
+    "sizeGap": "4",
+    "sizeKeyThickness": "6"
   },
   {
     "id": "gauge-temp",
-    "type": "ui_gauge",
+    "type": "ui-gauge",
     "z": "flow-agri",
-    "g": "grp-sensors",
     "name": "Temperature",
     "label": "Temperature",
-    "format": "{{value}} °C",
+    "format": "{{value}} \u00c2\u00b0C",
     "min": -10,
     "max": 60,
-    "colors": ["#0099cc", "#e6e600", "#ca3838"],
+    "colors": [
+      "#0099cc",
+      "#e6e600",
+      "#ca3838"
+    ],
     "seg1": "28",
     "seg2": "32",
     "height": "6",
@@ -163,19 +216,45 @@
     "className": "",
     "x": 760,
     "y": 120,
-    "wires": []
+    "wires": [],
+    "group": "grp-sensors",
+    "segments": [
+      {
+        "from": "0",
+        "color": "#0099cc",
+        "text": "",
+        "textType": "label"
+      },
+      {
+        "from": "28",
+        "color": "#e6e600",
+        "text": "",
+        "textType": "label"
+      },
+      {
+        "from": "32",
+        "color": "#ca3838",
+        "text": "",
+        "textType": "label"
+      }
+    ],
+    "sizeThickness": "12",
+    "sizeGap": "4",
+    "sizeKeyThickness": "6"
   },
   {
     "id": "gauge-humidity",
-    "type": "ui_gauge",
+    "type": "ui-gauge",
     "z": "flow-agri",
-    "g": "grp-sensors",
     "name": "Humidity",
     "label": "Humidity",
     "format": "{{value}} %",
     "min": 0,
     "max": 100,
-    "colors": ["#e6e600", "#0099cc"],
+    "colors": [
+      "#e6e600",
+      "#0099cc"
+    ],
     "seg1": "",
     "seg2": "",
     "height": "6",
@@ -184,19 +263,39 @@
     "className": "",
     "x": 760,
     "y": 160,
-    "wires": []
+    "wires": [],
+    "group": "grp-sensors",
+    "segments": [
+      {
+        "from": "0",
+        "color": "#e6e600",
+        "text": "",
+        "textType": "label"
+      },
+      {
+        "from": "60",
+        "color": "#0099cc",
+        "text": "",
+        "textType": "label"
+      }
+    ],
+    "sizeThickness": "12",
+    "sizeGap": "4",
+    "sizeKeyThickness": "6"
   },
   {
     "id": "gauge-light",
-    "type": "ui_gauge",
+    "type": "ui-gauge",
     "z": "flow-agri",
-    "g": "grp-sensors",
     "name": "Light",
     "label": "Light intensity",
     "format": "{{value}} lux",
     "min": 0,
     "max": 2000,
-    "colors": ["#444444", "#e6e600"],
+    "colors": [
+      "#444444",
+      "#e6e600"
+    ],
     "seg1": "300",
     "seg2": "500",
     "height": "6",
@@ -205,13 +304,36 @@
     "className": "",
     "x": 760,
     "y": 200,
-    "wires": []
+    "wires": [],
+    "group": "grp-sensors",
+    "segments": [
+      {
+        "from": "0",
+        "color": "#444444",
+        "text": "",
+        "textType": "label"
+      },
+      {
+        "from": "300",
+        "color": "#e6e600",
+        "text": "",
+        "textType": "label"
+      },
+      {
+        "from": "500",
+        "color": "#009444",
+        "text": "",
+        "textType": "label"
+      }
+    ],
+    "sizeThickness": "12",
+    "sizeGap": "4",
+    "sizeKeyThickness": "6"
   },
   {
     "id": "text-updated",
-    "type": "ui_text",
+    "type": "ui-text",
     "z": "flow-agri",
-    "g": "grp-sensors",
     "name": "Last update",
     "label": "Last telemetry",
     "format": "{{msg.payload}}",
@@ -220,7 +342,8 @@
     "order": 5,
     "x": 760,
     "y": 240,
-    "wires": []
+    "wires": [],
+    "group": "grp-sensors"
   },
   {
     "id": "mqtt-in-status",
@@ -237,7 +360,11 @@
     "inputs": 0,
     "x": 130,
     "y": 200,
-    "wires": [["fn-status"]]
+    "wires": [
+      [
+        "fn-status"
+      ]
+    ]
   },
   {
     "id": "fn-status",
@@ -253,13 +380,16 @@
     "libs": [],
     "x": 340,
     "y": 200,
-    "wires": [["text-status"]]
+    "wires": [
+      [
+        "text-status"
+      ]
+    ]
   },
   {
     "id": "text-status",
-    "type": "ui_text",
+    "type": "ui-text",
     "z": "flow-agri",
-    "g": "grp-sensors",
     "name": "Connection",
     "label": "Device connection",
     "format": "{{msg.payload}}",
@@ -268,7 +398,8 @@
     "order": 6,
     "x": 560,
     "y": 200,
-    "wires": []
+    "wires": [],
+    "group": "grp-sensors"
   },
   {
     "id": "mqtt-in-alerts",
@@ -285,7 +416,11 @@
     "inputs": 0,
     "x": 130,
     "y": 280,
-    "wires": [["fn-alerts"]]
+    "wires": [
+      [
+        "fn-alerts"
+      ]
+    ]
   },
   {
     "id": "fn-alerts",
@@ -301,13 +436,16 @@
     "libs": [],
     "x": 340,
     "y": 280,
-    "wires": [["text-alerts"]]
+    "wires": [
+      [
+        "text-alerts"
+      ]
+    ]
   },
   {
     "id": "text-alerts",
-    "type": "ui_text",
+    "type": "ui-text",
     "z": "flow-agri",
-    "g": "grp-alerts",
     "name": "Alerts",
     "label": "Latest alerts",
     "format": "{{msg.payload}}",
@@ -316,7 +454,8 @@
     "order": 1,
     "x": 540,
     "y": 280,
-    "wires": []
+    "wires": [],
+    "group": "grp-alerts"
   },
   {
     "id": "mqtt-in-actuators",
@@ -333,7 +472,11 @@
     "inputs": 0,
     "x": 140,
     "y": 360,
-    "wires": [["fn-acks"]]
+    "wires": [
+      [
+        "fn-acks"
+      ]
+    ]
   },
   {
     "id": "fn-acks",
@@ -349,13 +492,16 @@
     "libs": [],
     "x": 340,
     "y": 360,
-    "wires": [["text-acks"]]
+    "wires": [
+      [
+        "text-acks"
+      ]
+    ]
   },
   {
     "id": "text-acks",
-    "type": "ui_text",
+    "type": "ui-text",
     "z": "flow-agri",
-    "g": "grp-controls",
     "name": "Last ack",
     "label": "Last actuator ack",
     "format": "{{msg.payload}}",
@@ -364,7 +510,8 @@
     "order": 10,
     "x": 540,
     "y": 360,
-    "wires": []
+    "wires": [],
+    "group": "grp-controls"
   },
   {
     "id": "mqtt-out-control",
@@ -386,16 +533,23 @@
   },
   {
     "id": "ui-mode",
-    "type": "ui_dropdown",
+    "type": "ui-dropdown",
     "z": "flow-agri",
-    "g": "grp-controls",
     "name": "Mode",
     "label": "Automatic / Manual",
     "tooltip": "Manual mode is required for direct actuator control",
     "place": "Select mode",
     "options": [
-      { "label": "Automatic", "value": "auto", "type": "str" },
-      { "label": "Manual", "value": "manual", "type": "str" }
+      {
+        "label": "Automatic",
+        "value": "auto",
+        "type": "str"
+      },
+      {
+        "label": "Manual",
+        "value": "manual",
+        "type": "str"
+      }
     ],
     "payload": "",
     "topic": "topic",
@@ -407,7 +561,12 @@
     "width": 6,
     "x": 560,
     "y": 420,
-    "wires": [["fn-mode"]]
+    "wires": [
+      [
+        "fn-mode"
+      ]
+    ],
+    "group": "grp-controls"
   },
   {
     "id": "fn-mode",
@@ -423,13 +582,16 @@
     "libs": [],
     "x": 760,
     "y": 420,
-    "wires": [["mqtt-out-control"]]
+    "wires": [
+      [
+        "mqtt-out-control"
+      ]
+    ]
   },
   {
     "id": "ui-pump",
-    "type": "ui_switch",
+    "type": "ui-switch",
     "z": "flow-agri",
-    "g": "grp-controls",
     "name": "Pump",
     "label": "Pump",
     "tooltip": "Requires manual mode",
@@ -448,7 +610,12 @@
     "width": 2,
     "x": 550,
     "y": 460,
-    "wires": [["fn-pump"]]
+    "wires": [
+      [
+        "fn-pump"
+      ]
+    ],
+    "group": "grp-controls"
   },
   {
     "id": "fn-pump",
@@ -464,13 +631,16 @@
     "libs": [],
     "x": 760,
     "y": 460,
-    "wires": [["mqtt-out-control"]]
+    "wires": [
+      [
+        "mqtt-out-control"
+      ]
+    ]
   },
   {
     "id": "ui-fan",
-    "type": "ui_switch",
+    "type": "ui-switch",
     "z": "flow-agri",
-    "g": "grp-controls",
     "name": "Fan",
     "label": "Fan",
     "tooltip": "Requires manual mode",
@@ -489,7 +659,12 @@
     "width": 2,
     "x": 550,
     "y": 500,
-    "wires": [["fn-fan"]]
+    "wires": [
+      [
+        "fn-fan"
+      ]
+    ],
+    "group": "grp-controls"
   },
   {
     "id": "fn-fan",
@@ -505,13 +680,16 @@
     "libs": [],
     "x": 750,
     "y": 500,
-    "wires": [["mqtt-out-control"]]
+    "wires": [
+      [
+        "mqtt-out-control"
+      ]
+    ]
   },
   {
     "id": "ui-light",
-    "type": "ui_switch",
+    "type": "ui-switch",
     "z": "flow-agri",
-    "g": "grp-controls",
     "name": "Grow light",
     "label": "Grow light",
     "tooltip": "Requires manual mode",
@@ -530,7 +708,12 @@
     "width": 2,
     "x": 560,
     "y": 540,
-    "wires": [["fn-light"]]
+    "wires": [
+      [
+        "fn-light"
+      ]
+    ],
+    "group": "grp-controls"
   },
   {
     "id": "fn-light",
@@ -546,13 +729,16 @@
     "libs": [],
     "x": 760,
     "y": 540,
-    "wires": [["mqtt-out-control"]]
+    "wires": [
+      [
+        "mqtt-out-control"
+      ]
+    ]
   },
   {
     "id": "ui-estop",
-    "type": "ui_button",
+    "type": "ui-button",
     "z": "flow-agri",
-    "g": "grp-controls",
     "name": "Emergency stop",
     "label": "EMERGENCY OFF",
     "tooltip": "Stops every actuator immediately",
@@ -569,7 +755,12 @@
     "width": 3,
     "x": 570,
     "y": 580,
-    "wires": [["fn-estop"]]
+    "wires": [
+      [
+        "fn-estop"
+      ]
+    ],
+    "group": "grp-controls"
   },
   {
     "id": "fn-estop",
@@ -585,13 +776,16 @@
     "libs": [],
     "x": 790,
     "y": 580,
-    "wires": [["mqtt-out-control"]]
+    "wires": [
+      [
+        "mqtt-out-control"
+      ]
+    ]
   },
   {
     "id": "ui-clear-estop",
-    "type": "ui_button",
+    "type": "ui-button",
     "z": "flow-agri",
-    "g": "grp-controls",
     "name": "Clear emergency",
     "label": "Clear emergency stop",
     "tooltip": "Only after the hazard has been checked",
@@ -608,7 +802,12 @@
     "width": 3,
     "x": 580,
     "y": 620,
-    "wires": [["fn-clear-estop"]]
+    "wires": [
+      [
+        "fn-clear-estop"
+      ]
+    ],
+    "group": "grp-controls"
   },
   {
     "id": "fn-clear-estop",
@@ -624,109 +823,161 @@
     "libs": [],
     "x": 800,
     "y": 620,
-    "wires": [["mqtt-out-control"]]
+    "wires": [
+      [
+        "mqtt-out-control"
+      ]
+    ]
   },
   {
     "id": "slider-soil-on",
-    "type": "ui_slider",
+    "type": "ui-slider",
     "z": "flow-agri",
-    "g": "grp-thresholds",
     "name": "Soil ON",
     "label": "Soil ON threshold (%)",
     "tooltip": "",
-    "range": { "min": 0, "max": 100, "step": 1 },
+    "range": {
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
     "className": "",
     "order": 1,
     "height": 1,
     "width": 6,
     "x": 570,
     "y": 660,
-    "wires": [["chg-soil-on"]]
+    "wires": [
+      [
+        "chg-soil-on"
+      ]
+    ],
+    "group": "grp-thresholds"
   },
   {
     "id": "slider-soil-off",
-    "type": "ui_slider",
+    "type": "ui-slider",
     "z": "flow-agri",
-    "g": "grp-thresholds",
     "name": "Soil OFF",
     "label": "Soil OFF threshold (%)",
     "tooltip": "",
-    "range": { "min": 0, "max": 100, "step": 1 },
+    "range": {
+      "min": 0,
+      "max": 100,
+      "step": 1
+    },
     "className": "",
     "order": 2,
     "height": 1,
     "width": 6,
     "x": 570,
     "y": 700,
-    "wires": [["chg-soil-off"]]
+    "wires": [
+      [
+        "chg-soil-off"
+      ]
+    ],
+    "group": "grp-thresholds"
   },
   {
     "id": "slider-temp-on",
-    "type": "ui_slider",
+    "type": "ui-slider",
     "z": "flow-agri",
-    "g": "grp-thresholds",
     "name": "Temperature ON",
-    "label": "Temperature ON (°C)",
+    "label": "Temperature ON (\u00c2\u00b0C)",
     "tooltip": "",
-    "range": { "min": 0, "max": 60, "step": 1 },
+    "range": {
+      "min": 0,
+      "max": 60,
+      "step": 1
+    },
     "className": "",
     "order": 3,
     "height": 1,
     "width": 6,
     "x": 600,
     "y": 740,
-    "wires": [["chg-temp-on"]]
+    "wires": [
+      [
+        "chg-temp-on"
+      ]
+    ],
+    "group": "grp-thresholds"
   },
   {
     "id": "slider-temp-off",
-    "type": "ui_slider",
+    "type": "ui-slider",
     "z": "flow-agri",
-    "g": "grp-thresholds",
     "name": "Temperature OFF",
-    "label": "Temperature OFF (°C)",
+    "label": "Temperature OFF (\u00c2\u00b0C)",
     "tooltip": "",
-    "range": { "min": 0, "max": 60, "step": 1 },
+    "range": {
+      "min": 0,
+      "max": 60,
+      "step": 1
+    },
     "className": "",
     "order": 4,
     "height": 1,
     "width": 6,
     "x": 600,
     "y": 780,
-    "wires": [["chg-temp-off"]]
+    "wires": [
+      [
+        "chg-temp-off"
+      ]
+    ],
+    "group": "grp-thresholds"
   },
   {
     "id": "slider-light-on",
-    "type": "ui_slider",
+    "type": "ui-slider",
     "z": "flow-agri",
-    "g": "grp-thresholds",
     "name": "Light ON",
     "label": "Light ON threshold (lux)",
     "tooltip": "",
-    "range": { "min": 0, "max": 2000, "step": 10 },
+    "range": {
+      "min": 0,
+      "max": 2000,
+      "step": 10
+    },
     "className": "",
     "order": 5,
     "height": 1,
     "width": 6,
     "x": 580,
     "y": 820,
-    "wires": [["chg-light-on"]]
+    "wires": [
+      [
+        "chg-light-on"
+      ]
+    ],
+    "group": "grp-thresholds"
   },
   {
     "id": "slider-light-off",
-    "type": "ui_slider",
+    "type": "ui-slider",
     "z": "flow-agri",
-    "g": "grp-thresholds",
     "name": "Light OFF",
     "label": "Light OFF threshold (lux)",
     "tooltip": "",
-    "range": { "min": 0, "max": 2000, "step": 10 },
+    "range": {
+      "min": 0,
+      "max": 2000,
+      "step": 10
+    },
     "className": "",
     "order": 6,
     "height": 1,
     "width": 6,
     "x": 580,
     "y": 860,
-    "wires": [["chg-light-off"]]
+    "wires": [
+      [
+        "chg-light-off"
+      ]
+    ],
+    "group": "grp-thresholds"
   },
   {
     "id": "fn-store-threshold",
@@ -742,13 +993,14 @@
     "libs": [],
     "x": 790,
     "y": 700,
-    "wires": [[]]
+    "wires": [
+      []
+    ]
   },
   {
     "id": "btn-apply-thresholds",
-    "type": "ui_button",
+    "type": "ui-button",
     "z": "flow-agri",
-    "g": "grp-thresholds",
     "name": "Apply thresholds",
     "label": "Apply thresholds",
     "tooltip": "Sends the configured thresholds to the ESP32",
@@ -765,7 +1017,12 @@
     "width": 6,
     "x": 590,
     "y": 900,
-    "wires": [["fn-apply-thresholds"]]
+    "wires": [
+      [
+        "fn-apply-thresholds"
+      ]
+    ],
+    "group": "grp-thresholds"
   },
   {
     "id": "fn-apply-thresholds",
@@ -781,14 +1038,22 @@
     "libs": [],
     "x": 810,
     "y": 900,
-    "wires": [["mqtt-out-control"]]
+    "wires": [
+      [
+        "mqtt-out-control"
+      ]
+    ]
   },
   {
     "id": "inject-history",
     "type": "inject",
     "z": "flow-agri",
     "name": "Every 60 s",
-    "props": [{ "p": "payload" }],
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
     "repeat": "60",
     "crontab": "",
     "once": true,
@@ -798,7 +1063,11 @@
     "payloadType": "date",
     "x": 120,
     "y": 1040,
-    "wires": [["http-history"]]
+    "wires": [
+      [
+        "http-history"
+      ]
+    ]
   },
   {
     "id": "http-history",
@@ -818,7 +1087,11 @@
     "headers": [],
     "x": 350,
     "y": 1040,
-    "wires": [["fn-history"]]
+    "wires": [
+      [
+        "fn-history"
+      ]
+    ]
   },
   {
     "id": "fn-history",
@@ -834,13 +1107,16 @@
     "libs": [],
     "x": 600,
     "y": 1040,
-    "wires": [["chart-history"]]
+    "wires": [
+      [
+        "chart-history"
+      ]
+    ]
   },
   {
     "id": "chart-history",
-    "type": "ui_chart",
+    "type": "ui-chart",
     "z": "flow-agri",
-    "g": "grp-history",
     "name": "Soil moisture history",
     "label": "Soil moisture history",
     "tooltip": "",
@@ -850,21 +1126,35 @@
     "removeOlder": "1",
     "removeOlderUnit": "3600",
     "cutout": "0",
-    "colors": ["#009444"],
+    "colors": [
+      "#009444"
+    ],
     "className": "",
     "order": 1,
     "height": "8",
     "width": 12,
     "x": 860,
     "y": 1040,
-    "wires": [[], []]
+    "wires": [
+      [],
+      []
+    ],
+    "group": "grp-history"
   },
   {
     "id": "chg-soil-on",
     "type": "change",
     "z": "flow-agri",
     "name": "key soil_on",
-    "rules": [{ "t": "set", "p": "thresholdKey", "pt": "msg", "to": "soil_on", "tot": "str" }],
+    "rules": [
+      {
+        "t": "set",
+        "p": "thresholdKey",
+        "pt": "msg",
+        "to": "soil_on",
+        "tot": "str"
+      }
+    ],
     "action": "",
     "property": "",
     "from": "",
@@ -872,14 +1162,26 @@
     "reg": false,
     "x": 690,
     "y": 660,
-    "wires": [["fn-store-threshold"]]
+    "wires": [
+      [
+        "fn-store-threshold"
+      ]
+    ]
   },
   {
     "id": "chg-soil-off",
     "type": "change",
     "z": "flow-agri",
     "name": "key soil_off",
-    "rules": [{ "t": "set", "p": "thresholdKey", "pt": "msg", "to": "soil_off", "tot": "str" }],
+    "rules": [
+      {
+        "t": "set",
+        "p": "thresholdKey",
+        "pt": "msg",
+        "to": "soil_off",
+        "tot": "str"
+      }
+    ],
     "action": "",
     "property": "",
     "from": "",
@@ -887,14 +1189,26 @@
     "reg": false,
     "x": 690,
     "y": 700,
-    "wires": [["fn-store-threshold"]]
+    "wires": [
+      [
+        "fn-store-threshold"
+      ]
+    ]
   },
   {
     "id": "chg-temp-on",
     "type": "change",
     "z": "flow-agri",
     "name": "key temperature_on",
-    "rules": [{ "t": "set", "p": "thresholdKey", "pt": "msg", "to": "temperature_on", "tot": "str" }],
+    "rules": [
+      {
+        "t": "set",
+        "p": "thresholdKey",
+        "pt": "msg",
+        "to": "temperature_on",
+        "tot": "str"
+      }
+    ],
     "action": "",
     "property": "",
     "from": "",
@@ -902,14 +1216,26 @@
     "reg": false,
     "x": 700,
     "y": 740,
-    "wires": [["fn-store-threshold"]]
+    "wires": [
+      [
+        "fn-store-threshold"
+      ]
+    ]
   },
   {
     "id": "chg-temp-off",
     "type": "change",
     "z": "flow-agri",
     "name": "key temperature_off",
-    "rules": [{ "t": "set", "p": "thresholdKey", "pt": "msg", "to": "temperature_off", "tot": "str" }],
+    "rules": [
+      {
+        "t": "set",
+        "p": "thresholdKey",
+        "pt": "msg",
+        "to": "temperature_off",
+        "tot": "str"
+      }
+    ],
     "action": "",
     "property": "",
     "from": "",
@@ -917,14 +1243,26 @@
     "reg": false,
     "x": 700,
     "y": 780,
-    "wires": [["fn-store-threshold"]]
+    "wires": [
+      [
+        "fn-store-threshold"
+      ]
+    ]
   },
   {
     "id": "chg-light-on",
     "type": "change",
     "z": "flow-agri",
     "name": "key light_on",
-    "rules": [{ "t": "set", "p": "thresholdKey", "pt": "msg", "to": "light_on", "tot": "str" }],
+    "rules": [
+      {
+        "t": "set",
+        "p": "thresholdKey",
+        "pt": "msg",
+        "to": "light_on",
+        "tot": "str"
+      }
+    ],
     "action": "",
     "property": "",
     "from": "",
@@ -932,14 +1270,26 @@
     "reg": false,
     "x": 690,
     "y": 820,
-    "wires": [["fn-store-threshold"]]
+    "wires": [
+      [
+        "fn-store-threshold"
+      ]
+    ]
   },
   {
     "id": "chg-light-off",
     "type": "change",
     "z": "flow-agri",
     "name": "key light_off",
-    "rules": [{ "t": "set", "p": "thresholdKey", "pt": "msg", "to": "light_off", "tot": "str" }],
+    "rules": [
+      {
+        "t": "set",
+        "p": "thresholdKey",
+        "pt": "msg",
+        "to": "light_off",
+        "tot": "str"
+      }
+    ],
     "action": "",
     "property": "",
     "from": "",
@@ -947,6 +1297,29 @@
     "reg": false,
     "x": 690,
     "y": 860,
-    "wires": [["fn-store-threshold"]]
+    "wires": [
+      [
+        "fn-store-threshold"
+      ]
+    ]
+  },
+  {
+    "id": "ui-theme-1",
+    "type": "ui-theme",
+    "name": "Agri Dark",
+    "colors": {
+      "surface": "#0B1827",
+      "primary": "#10B981",
+      "bgPage": "#0B1827",
+      "groupBg": "#142C42",
+      "groupOutline": "#2C4C64"
+    },
+    "sizes": {
+      "density": "default",
+      "pagePadding": "16px",
+      "groupGap": "16px",
+      "groupBorderRadius": "8px",
+      "widgetGap": "12px"
+    }
   }
 ]

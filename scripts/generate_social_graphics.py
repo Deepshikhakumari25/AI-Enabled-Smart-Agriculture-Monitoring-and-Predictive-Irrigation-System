@@ -31,6 +31,8 @@ GITHUB_URL = (
     "AI-Enabled-Smart-Agriculture-Monitoring-and-Predictive-Irrigation-System"
 )
 
+EVIDENCE = ROOT / "screenshots"
+
 NAVY = (10, 24, 39)
 NAVY_2 = (14, 36, 54)
 CARD = (20, 44, 66)
@@ -288,6 +290,44 @@ class Canvas:
             self.draw.text((x1 + 10, ty), line, font=f_sub, fill=MUTED)
             ty += 17
 
+    def paste_image(self, path: Path, box: tuple[int, int, int, int], radius: int = 10,
+                    caption: str | None = None, tag: str | None = None) -> None:
+        """Place a real screenshot with aspect ratio preserved (never stretched)."""
+        x1, y1, x2, y2 = box
+        if caption:
+            y2 -= 38
+        img = Image.open(path).convert("RGB")
+        scale = min((x2 - x1) / img.width, (y2 - y1) / img.height)
+        new = img.resize(
+            (max(1, int(img.width * scale)), max(1, int(img.height * scale))),
+            Image.Resampling.LANCZOS,
+        )
+        mask = Image.new("L", new.size, 0)
+        ImageDraw.Draw(mask).rounded_rectangle(
+            [0, 0, new.width - 1, new.height - 1], radius=radius, fill=255
+        )
+        px = x1 + (x2 - x1 - new.width) // 2
+        py = y1 + (y2 - y1 - new.height) // 2
+        self.img.paste(new, (px, py), mask)
+        self.draw.rounded_rectangle(
+            [px - 1, py - 1, px + new.width, py + new.height],
+            radius=radius + 1,
+            outline=BORDER,
+            width=1,
+        )
+        if tag:
+            f_tag = font("bold", 11)
+            tw = text_width(self.draw, tag, f_tag) + 16
+            self.draw.rounded_rectangle(
+                [px + 8, py + 8, px + 8 + tw, py + 29], radius=5, fill=NAVY
+            )
+            self.draw.text((px + 16, py + 12), tag, font=f_tag, fill=CYAN)
+        if caption:
+            f = font("regular", 12)
+            lines = wrap(self.draw, caption, f, x2 - x1)
+            for index, line in enumerate(lines[:2]):
+                self.draw.text((x1, y2 + 10 + index * 16), line, font=f, fill=MUTED)
+
     def arrow(self, start: tuple[int, int], end: tuple[int, int],
               color: tuple[int, int, int] = EMERALD, width: int = 2) -> None:
         self.draw.line([start, end], fill=color, width=width)
@@ -389,6 +429,9 @@ def linkedin_01_cover(c: Canvas) -> None:
                 size=19, color=WHITE, max_lines=1, bold=True)
     c.paragraph(m, 486, "github.com/Deepshikhakumari25", max_width=700, size=15,
                 color=MUTED, max_lines=1)
+    c.draw.text((m, 520),
+                "ESP32 build ✓   ·   47 backend tests   ·   5 MQTT integration   ·   3 performance",
+                font=font("semibold", 13), fill=MUTED)
 
     # Conceptual node motif (not a screenshot).
     cx, cy = 950, 300
@@ -429,8 +472,10 @@ def linkedin_02_problem_solution(c: Canvas) -> None:
         "Hysteresis rules plus pump safety interlocks.",
         "PostgreSQL history, dashboards and a baseline prediction.",
     ], max_width=472, size=17)
-    c.paragraph(m, 548, "Same thresholds on device and backend  ·  failsafe irrigation  ·  documented limits",
-                max_width=1088, size=15, color=MUTED, max_lines=1)
+    c.paragraph(m, 520, "Observed simulator sample (SYNTHETIC, not field data): soil 34.3 % · 29.7 °C · 54.6 % RH · 925 lux",
+                max_width=1088, size=13, color=CYAN, max_lines=1)
+    c.paragraph(m, 542, "Same thresholds on device and backend  ·  failsafe irrigation  ·  documented limits",
+                max_width=1088, size=13, color=MUTED, max_lines=1)
     c.footer(m)
 
 
@@ -468,6 +513,12 @@ def linkedin_03_architecture(c: Canvas) -> None:
                 "Telemetry and status flow up; validated commands flow back to the device; "
                 "the ESP32 keeps local control if the link is lost.",
                 max_width=1088, size=15, color=WHITE, max_lines=2)
+    c.draw.text((m, 532),
+                "Genuine evidence: FastAPI Swagger capture · Node-RED editor capture · MQTT integration 5/5",
+                font=font("regular", 12), fill=CYAN)
+    c.draw.text((m, 550),
+                "Wokwi and Grafana runtime verification pending",
+                font=font("regular", 12), fill=AMBER)
     c.footer(m)
 
 
@@ -504,62 +555,50 @@ def linkedin_04_hardware(c: Canvas) -> None:
         c.node(box, title, f"{pin}  ·  {note}", accent=EMERALD, title_size=15)
         c.arrow((board[2] + 6, board[1] + 95), (box[0] - 6, box[1] + 28))
 
-    c.draw.text((m, 430), "Input-only pins 34/35 are used for analog sensors  ·  relays are simulated with LEDs",
-                font=font("regular", 14), fill=MUTED)
-    c.paragraph(m, 462,
-                "Virtual hardware design - the Wokwi simulation was not executed in the development "
-                "environment. The firmware compiles for the ESP32 target.",
-                max_width=1088, size=15, color=AMBER, max_lines=2)
+    c.draw.text((m, 424), "Input-only pins 34/35 are used for analog sensors  ·  relays are simulated with LEDs",
+                font=font("regular", 13), fill=MUTED)
+    c.paragraph(m, 450,
+                "WOKWI SIMULATION NOT EXECUTED - no CLI/account token in this environment.",
+                max_width=1088, size=15, color=AMBER, max_lines=1, bold=True)
+    c.paragraph(m, 478,
+                "ESP32 firmware build: SUCCESS  ·  RAM 14.5 %  ·  Flash 61.7 %.",
+                max_width=1088, size=14, color=EMERALD, max_lines=1)
     c.footer(m)
 
 
 def linkedin_05_mqtt_backend_dashboard(c: Canvas) -> None:
     m = 56
-    c.pill(m, 36, "MQTT  ·  BACKEND  ·  DASHBOARDS")
-    c.title(m, 84, "One message contract end to end", max_width=1088, size=40, max_lines=1)
-    y = 175
-    col_w = 340
-    gap = 24
-    xs = [m, m + col_w + gap, m + 2 * (col_w + gap)]
-    heights = 330
-    for x in xs:
-        c.card((x, y, x + col_w, y + heights), None)
+    c.pill(m, 30, "MQTT  ·  BACKEND  ·  DASHBOARD")
+    c.title(m, 74, "MQTT to backend, verified", max_width=1088, size=40, max_lines=1)
+    y = 150
 
-    c.section(xs[0] + 22, y + 20, "MQTT topics")
+    c.card((m, y, m + 500, y + 168), "MQTT topics")
     topics = ["telemetry", "status", "control", "actuators", "alerts"]
     for index, topic in enumerate(topics):
-        c.draw.text((xs[0] + 22, y + 58 + index * 34), f"farm/node1/{topic}",
-                    font=font("mono", 14), fill=CYAN if index in (0, 1) else EMERALD)
-    c.draw.text((xs[0] + 22, y + 244), "QoS 1 · last will · dedupe",
-                font=font("regular", 13), fill=MUTED)
-    c.draw.text((xs[0] + 22, y + 268), "acks · reconnect backoff",
-                font=font("regular", 13), fill=MUTED)
+        c.draw.text((m + 20, y + 50 + index * 22), f"farm/node1/{topic}",
+                    font=font("mono", 12), fill=CYAN if index in (0, 1) else EMERALD)
 
-    c.section(xs[1] + 22, y + 20, "FastAPI backend")
-    c.bullets(xs[1] + 22, y + 52, [
+    c.card((m, y + 184, m + 500, y + 342), "FastAPI backend")
+    c.bullets(m + 20, y + 214, [
         "Pydantic validation",
         "SQLAlchemy 2 + Alembic",
         "Ingestion worker",
         "Automation mirror + alerts",
-        "Baseline analytics",
-    ], max_width=col_w - 44, size=15)
-    c.draw.text((xs[1] + 22, y + 258), "11 REST operations", font=font("semibold", 14), fill=EMERALD)
+        "11 REST operations",
+    ], max_width=460, size=14, gap=3)
 
-    c.section(xs[2] + 22, y + 20, "Dashboards")
-    c.draw.text((xs[2] + 22, y + 52), "Node-RED", font=font("bold", 17), fill=WHITE)
-    c.draw.text((xs[2] + 22, y + 78), "gauges · switches · thresholds",
-                font=font("regular", 13), fill=MUTED)
-    c.draw.text((xs[2] + 22, y + 118), "Grafana", font=font("bold", 17), fill=WHITE)
-    c.draw.text((xs[2] + 22, y + 144), "8 SQL dashboards", font=font("regular", 13), fill=MUTED)
-    c.draw.text((xs[2] + 22, y + 168), "overview · soil · climate · pump",
-                font=font("regular", 12), fill=MUTED)
-    c.draw.text((xs[2] + 22, y + 188), "irrigation · water · health · alerts",
-                font=font("regular", 12), fill=MUTED)
-    c.draw.text((xs[2] + 22, y + 228), "water usage is labelled", font=font("regular", 13), fill=AMBER)
-    c.draw.text((xs[2] + 22, y + 248), "ESTIMATED (no flow meter)", font=font("semibold", 13), fill=AMBER)
+    c.draw.text((m, y + 356), "Grafana: 8 dashboards defined · runtime not verified",
+                font=font("regular", 13), fill=AMBER)
 
-    c.paragraph(m, 542, "Runtime note: MQTT path verified with Aedes; Node-RED and Grafana runtimes not verified.",
-                max_width=1088, size=14, color=MUTED, max_lines=1)
+    c.paste_image(
+        EVIDENCE / "Node-RED/node-red-editor-mqtt-nodes.png",
+        (m + 524, y, m + 1088, 520),
+        caption=(
+            "Node-RED 4.1.20 editor - flow deployed and MQTT inputs connected. "
+            "Dashboard client rendering was not verified."
+        ),
+        tag="GENUINE SCREENSHOT",
+    )
     c.footer(m)
 
 
@@ -588,24 +627,34 @@ def linkedin_06_irrigation_analytics(c: Canvas) -> None:
     right_x = mid_x + mid_w + 24
     right_w = m + 1088 - right_x
     c.card((right_x, y, right_x + right_w, y + 330), "Baseline prediction")
-    steps = ["median pairwise slope", "hours until soil threshold", "pump seconds (capped)", "estimated litres"]
-    for index, step in enumerate(steps):
-        by = y + 64 + index * 48
-        c.draw.rounded_rectangle([right_x + 22, by, right_x + right_w - 22, by + 34], radius=8,
-                                 fill=CARD_2, outline=BORDER, width=1)
-        c.draw.text((right_x + 34, by + 9), step, font=font("regular", 13), fill=WHITE)
-        if index < len(steps) - 1:
-            c.arrow((right_x + right_w // 2, by + 34), (right_x + right_w // 2, by + 46), width=1)
-    c.draw.text((right_x + 22, y + 268), "ESTIMATE - not a validated", font=font("semibold", 13), fill=AMBER)
-    c.draw.text((right_x + 22, y + 288), "agronomic model", font=font("semibold", 13), fill=AMBER)
+    c.draw.text((right_x + 22, y + 52), "ACTUAL API OUTPUT · demo data",
+                font=font("bold", 11), fill=CYAN)
+    rows = [
+        ("decline rate", "0.344 %/h"),
+        ("hours to irrigation", "76.4 h"),
+        ("recommended pump", "261 s"),
+        ("estimated water", "17.4 L"),
+    ]
+    for index, (label, value) in enumerate(rows):
+        ry = y + 84 + index * 42
+        c.draw.text((right_x + 22, ry), label, font=font("regular", 13), fill=MUTED)
+        c.draw.text(
+            (right_x + right_w - 22 - text_width(c.draw, value, font("bold", 16)), ry - 2),
+            value, font=font("bold", 16), fill=EMERALD,
+        )
+    c.draw.text((right_x + 22, y + 258), "ESTIMATE - not a validated",
+                font=font("semibold", 12), fill=AMBER)
+    c.draw.text((right_x + 22, y + 276), "agronomic model", font=font("semibold", 12), fill=AMBER)
+    c.draw.text((right_x + 22, y + 300), "Grafana runtime not verified",
+                font=font("regular", 11), fill=MUTED)
     c.footer(m)
 
 
 def linkedin_07_results_future(c: Canvas) -> None:
     m = 56
-    c.pill(m, 36, "RESULTS  ·  NEXT STEPS")
-    c.title(m, 84, "Verified results and future scope", max_width=1088, size=40, max_lines=1)
-    y = 180
+    c.pill(m, 24, "RESULTS  ·  NEXT STEPS")
+    c.title(m, 64, "Verified results and future scope", max_width=1088, size=38, max_lines=1)
+    y = 140
     metrics = [
         ("47", "backend tests passed"),
         ("5", "MQTT integration tests"),
@@ -614,20 +663,30 @@ def linkedin_07_results_future(c: Canvas) -> None:
     ]
     for index, (value, label) in enumerate(metrics):
         x = m + index * 272
-        c.card((x, y, x + 248, y + 110), None)
-        c.metric(x + 22, y + 16, value, label, width=200, accent=EMERALD if value != "3" else CYAN)
-    c.paragraph(m, y + 132,
-                "Recorded on the development machine. Wokwi, Grafana and Node-RED runtimes were not verified; "
-                "MQTT tests used Aedes, not Mosquitto.",
-                max_width=1088, size=14, color=MUTED, max_lines=2)
-    c.section(m, 380, "Future scope")
-    c.chip_flow(m, 412, [
+        c.card((x, y, x + 248, y + 90), None)
+        c.metric(x + 22, y + 8, value, label, width=200, accent=EMERALD if value != "3" else CYAN)
+    c.paragraph(
+        m, y + 98,
+        "Recorded on the development machine. Wokwi, Grafana and Node-RED runtimes were not verified; "
+        "MQTT tests used Aedes, not Mosquitto.",
+        max_width=1088, size=13, color=MUTED, max_lines=1,
+    )
+
+    c.paste_image(
+        EVIDENCE / "Backend-API/swagger-ui-endpoints-crop.png",
+        (m, 268, m + 520, 470),
+        caption="Genuine FastAPI Swagger UI capture - screenshots/Backend-API/",
+        tag="GENUINE SCREENSHOT",
+    )
+
+    c.section(m + 544, 268, "Future scope")
+    c.chip_flow(m + 544, 296, [
         "Multi-zone irrigation", "LoRaWAN", "Solar power", "pH / EC sensing",
         "Tank-level monitoring", "TinyML crop health", "Weather-aware irrigation",
         "Auth + TLS",
-    ], max_x=m + 1088, size=14)
-    c.paragraph(m, 520, "Portfolio project  ·  virtual hardware  ·  open source (MIT)",
-                max_width=1088, size=15, color=WHITE, max_lines=1)
+    ], max_x=m + 1088, size=13)
+    c.paragraph(m + 544, 430, "Portfolio project  ·  virtual hardware  ·  open source (MIT)",
+                max_width=544, size=13, color=WHITE, max_lines=2)
     c.footer(m)
 
 
@@ -657,8 +716,10 @@ def instagram_01_intro(c: Canvas) -> None:
     for radius in (60, 110, 160):
         c.draw.arc([cx - radius, 800 - radius, cx + radius, 800 + radius], start=200, end=340,
                    fill=(36, 70, 94), width=2)
-    c.draw.text((m, 1120), "Deepshikha Pankaj", font=font("bold", 26), fill=WHITE)
-    c.draw.text((m, 1156), "B.Tech - Artificial Intelligence & Data Science",
+    c.draw.text((m, 1060), "Wokwi project ready · simulation not executed here",
+                font=font("semibold", 16), fill=AMBER)
+    c.draw.text((m, 1100), "Deepshikha Pankaj", font=font("bold", 26), fill=WHITE)
+    c.draw.text((m, 1136), "B.Tech - Artificial Intelligence & Data Science",
                 font=font("regular", 18), fill=MUTED)
     c.footer(m)
 
@@ -670,10 +731,10 @@ def instagram_02_sensors(c: Canvas) -> None:
     c.paragraph(m, 268, "Four signals, one ESP32 node, every 5 seconds.",
                 max_width=900, size=22, color=MUTED, max_lines=2)
     cards = [
-        ("SOIL", "Soil moisture", "GPIO34 · 0-100 %", "median ADC filter · dry/wet calibration"),
-        ("TEMP", "Temperature", "DHT22 · GPIO4", "plausibility range -40 to 80 °C"),
-        ("HUMID", "Humidity", "DHT22 · GPIO4", "validated 0-100 %"),
-        ("LIGHT", "Light intensity", "LDR · GPIO35", "approximate lux · calibration required"),
+        ("SOIL", "Soil moisture", "GPIO34 · 0-100 %", "sim sample 34.3 % · median ADC filter"),
+        ("TEMP", "Temperature", "DHT22 · GPIO4", "sim sample 29.7 °C · range -40..80 °C"),
+        ("HUMID", "Humidity", "DHT22 · GPIO4", "sim sample 54.6 % · validated 0-100 %"),
+        ("LIGHT", "Light intensity", "LDR · GPIO35", "sim sample 925 lux · calibration required"),
     ]
     y = 380
     for tag, title, pin, note in cards:
@@ -683,8 +744,10 @@ def instagram_02_sensors(c: Canvas) -> None:
         c.draw.text((m + 28, y + 94), pin, font=font("mono", 17), fill=CYAN)
         c.draw.text((m + 28, y + 120), note, font=font("regular", 15), fill=MUTED)
         y += 174
-    c.paragraph(m, 1110, "Invalid readings are flagged in telemetry and force the pump off.",
-                max_width=900, size=18, color=AMBER, max_lines=2)
+    c.paragraph(m, 1090, "Simulator sample values - SYNTHETIC, not field measurements.",
+                max_width=900, size=16, color=CYAN, max_lines=1)
+    c.paragraph(m, 1122, "Invalid readings are flagged in telemetry and force the pump off.",
+                max_width=900, size=16, color=AMBER, max_lines=2)
     c.footer(m)
 
 
@@ -711,7 +774,9 @@ def instagram_03_architecture(c: Canvas) -> None:
     c.draw.text((m + 12, 243), "VIRTUAL", font=font("bold", 12), fill=NAVY)
     c.draw.rounded_rectangle([m, 560, m + 100, 592], radius=8, fill=CYAN)
     c.draw.text((m + 14, 567), "SOFTWARE", font=font("bold", 11), fill=NAVY)
-    c.paragraph(m, 1180, "The same JSON contract runs from the Wokwi node to the dashboards.",
+    c.paragraph(m, 1050, "Pin map: soil GPIO34 · DHT22 GPIO4 · LDR GPIO35 · pump GPIO25 · fan GPIO26 · light GPIO27",
+                max_width=900, size=15, color=CYAN, max_lines=2)
+    c.paragraph(m, 1110, "The same JSON contract runs from the Wokwi node to the dashboards.",
                 max_width=900, size=17, color=MUTED, max_lines=2)
     c.footer(m)
 
@@ -734,16 +799,45 @@ def instagram_04_predictive(c: Canvas) -> None:
         "Emergency stop is latched",
     ], max_width=860, size=19, gap=12)
 
-    y += 290
-    c.card((m, y, m + 936, y + 230), "Baseline prediction")
-    steps = ["soil trend (median slope)", "hours until threshold", "pump seconds (capped)", "estimated litres"]
-    for index, step in enumerate(steps):
-        sy = y + 54 + index * 42
-        c.draw.text((m + 28, sy), f"{index + 1}.  {step}", font=font("regular", 18), fill=WHITE)
-    c.draw.text((m + 540, y + 60), "ESTIMATE", font=font("bold", 20), fill=AMBER)
-    c.draw.text((m + 540, y + 90), "not a validated", font=font("regular", 16), fill=MUTED)
-    c.draw.text((m + 540, y + 112), "agronomic model", font=font("regular", 16), fill=MUTED)
-    c.paragraph(m, 1210, "Water use = assumed flow rate × pump runtime.", max_width=900,
+    # Genuine Node-RED editor capture + honest Grafana status.
+    c.paste_image(
+        EVIDENCE / "Node-RED/node-red-editor-mqtt-nodes.png",
+        (m, 830, m + 520, 1210),
+        caption=(
+            "Node-RED editor - flow deployed with live MQTT inputs. "
+            "Dashboard client rendering not verified."
+        ),
+        tag="GENUINE SCREENSHOT",
+    )
+
+    c.card((m + 544, 830, m + 936, 1210), None, accent=AMBER)
+    f_tag = font("bold", 11)
+    tag = "NOT RUNTIME-VERIFIED"
+    tw = text_width(c.draw, tag, f_tag) + 16
+    c.draw.rounded_rectangle([m + 564, 850, m + 564 + tw, 871], radius=5, fill=AMBER)
+    c.draw.text((m + 572, 854), tag, font=f_tag, fill=NAVY)
+    c.draw.text((m + 564, 886), "Grafana analytics", font=font("bold", 20), fill=WHITE)
+    dashboards = [
+        "Agriculture Overview",
+        "Soil Moisture Trend",
+        "Temperature & Humidity",
+        "Pump State Timeline",
+        "Irrigation History",
+        "Estimated Water Usage",
+        "Device Health",
+        "Alerts & Events",
+    ]
+    for index, name in enumerate(dashboards):
+        c.draw.rounded_rectangle([m + 564, 928 + index * 25 + 5, m + 571, 928 + index * 25 + 12],
+                                 radius=2, fill=CYAN)
+        c.draw.text((m + 584, 928 + index * 25), name, font=font("regular", 13), fill=WHITE)
+    c.draw.text((m + 564, 1140), "Runtime not verified", font=font("semibold", 14), fill=AMBER)
+    c.draw.text((m + 564, 1164), "27 SQL queries validated against", font=font("regular", 12),
+                fill=MUTED)
+    c.draw.text((m + 564, 1182), "the ORM schema (static check).", font=font("regular", 12),
+                fill=MUTED)
+
+    c.paragraph(m, 1228, "Water use = assumed flow rate × pump runtime.", max_width=900,
                 size=16, color=MUTED, max_lines=1)
     c.footer(m)
 
@@ -780,6 +874,9 @@ def instagram_05_showcase(c: Canvas) -> None:
     c.chip_flow(m, 1072, ["Multi-zone", "LoRaWAN", "Solar", "pH / EC", "Tank level", "TinyML",
                          "Weather-aware", "Auth + TLS"],
                 max_x=m + 936, size=14)
+
+    c.draw.text((m, 980), "Genuine captures in repo: FastAPI Swagger UI · Node-RED editor",
+                font=font("regular", 14), fill=CYAN)
 
     c.draw.text((m, 1180), "Deepshikha Pankaj", font=font("bold", 24), fill=WHITE)
     c.draw.text((m, 1212), "B.Tech - Artificial Intelligence & Data Science",

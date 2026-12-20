@@ -9,7 +9,7 @@ I built an **AI-enabled smart agriculture system** that monitors soil moisture, 
 📊 Node-RED shows live data and controls; Grafana holds the history.
 🔮 A baseline predictor estimates the soil-moisture trend and future irrigation needs.
 
-Everything is demonstrated with **virtual hardware** (Wokwi simulation) - no physical farm deployment, and I am clear about what is verified and what is not. Water usage is an estimate from flow rate × runtime, not a measurement.
+Everything is demonstrated with **virtual hardware** (Wokwi simulation) - no physical farm deployment, and I am clear about what is verified and what is not. The Node-RED flow runs and receives live MQTT data, though the dashboard UI did not render during my verification. Water usage is an estimate from flow rate × runtime, not a measurement.
 
 Code + docs:
 https://github.com/Deepshikhakumari25/AI-Enabled-Smart-Agriculture-Monitoring-and-Predictive-Irrigation-System

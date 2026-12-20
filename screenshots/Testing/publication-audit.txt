@@ -1,13 +1,13 @@
 Repository publication audit
 ============================================================
-tracked files: 192
-text files scanned: 176
+tracked files: 198
+text files scanned: 178
 markdown links checked: 14
 
 Notes:
   - .env is ignored by .gitignore (ok)
   - .env.example contains non-empty credential placeholders - review content
-  - largest tracked file: screenshots/Backend-API/swagger-ui-endpoints.png (121 KiB)
+  - largest tracked file: screenshots/Node-RED/node-red-editor-flow.png (140 KiB)
 
 No secrets, personal paths, oversized files or broken links found.
 AUDIT: PASS

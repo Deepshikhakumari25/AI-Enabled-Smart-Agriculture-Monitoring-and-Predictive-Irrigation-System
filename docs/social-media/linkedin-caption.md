@@ -17,7 +17,7 @@ The most important thing I learned is that "it works on my laptop" is not enough
 
 **Testing:** 47 backend tests, 5 MQTT integration tests (including broker-restart reconnection), 3 performance tests, and a successful ESP32 firmware build. These are recorded results from my development environment, not production benchmarks.
 
-**Honest limitations:** the project uses virtual hardware (Wokwi); no physical field deployment exists. The Wokwi, Grafana and Node-RED runtimes were not verified on my machine, MQTT tests used the Aedes development broker rather than Mosquitto, PostgreSQL runtime was not available, and the irrigation prediction is a transparent baseline, not a validated agronomic model. Water use is estimated from an assumed flow rate - I have no measured water savings to claim.
+**Honest limitations:** the project uses virtual hardware (Wokwi); no physical field deployment exists. The Wokwi simulation was not executed on my machine, the Node-RED dashboard UI did not render during verification (the flow itself deploys and connects to MQTT), Grafana runtime was not available, MQTT tests used the Aedes development broker rather than Mosquitto, PostgreSQL runtime was not available, and the irrigation prediction is a transparent baseline, not a validated agronomic model. Water use is estimated from an assumed flow rate - I have no measured water savings to claim.
 
 The code and full documentation are here:
 https://github.com/Deepshikhakumari25/AI-Enabled-Smart-Agriculture-Monitoring-and-Predictive-Irrigation-System

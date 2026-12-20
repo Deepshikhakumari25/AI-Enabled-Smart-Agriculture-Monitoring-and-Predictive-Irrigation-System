@@ -1,0 +1,56 @@
+{
+  "prediction": {
+    "device_id": "node1",
+    "available": true,
+    "reason": null,
+    "method": "baseline_robust_trend",
+    "data_points": 100,
+    "current_soil_moisture": 56.3,
+    "soil_on_threshold": 30.0,
+    "target_moisture": 65.0,
+    "decline_rate_pct_per_hour": 0.344,
+    "hours_until_irrigation": 76.38,
+    "recommended_pump_seconds": 261.0,
+    "estimated_water_liters": 17.4,
+    "trend_r2": 0.023,
+    "assumptions": [
+      "Decline rate is a robust median pairwise slope of recent soil-moisture readings.",
+      "Pump duration uses a configurable seconds-per-percent calibration, not a measured soil water balance.",
+      "Estimated water = flow rate (L/min) x pump runtime; it is not a measured volume.",
+      "No crop, evapotranspiration, rainfall or soil-type model is applied.",
+      "Irrigation refill jumps can bias the window; the median slope only limits their influence."
+    ],
+    "generated_at": "2026-12-20T12:25:19.553304Z"
+  },
+  "summary": {
+    "device_id": "node1",
+    "window_hours": 24,
+    "reading_count": 287,
+    "latest_reading_at": "2026-12-20T12:20:00Z",
+    "averages": {
+      "temperature": 23.99,
+      "humidity": 67.97,
+      "soil_moisture": 49.7,
+      "light_intensity": 223.35,
+      "tank_level": null
+    },
+    "minimums": {
+      "temperature": 18.8,
+      "humidity": 55.5,
+      "soil_moisture": 30.1,
+      "light_intensity": 0.0,
+      "tank_level": null
+    },
+    "maximums": {
+      "temperature": 29.2,
+      "humidity": 80.2,
+      "soil_moisture": 72.9,
+      "light_intensity": 719.0,
+      "tank_level": null
+    },
+    "pump_runtime_seconds": 18300.0,
+    "estimated_water_liters": 1220.0,
+    "active_alerts": 0,
+    "generated_at": "2026-12-20T12:25:19.579170Z"
+  }
+}

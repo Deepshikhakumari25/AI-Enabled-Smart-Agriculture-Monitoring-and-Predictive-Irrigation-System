@@ -28,33 +28,33 @@ CORE_TYPES = {
 
 # Node types registered by @flowfuse/node-red-dashboard 1.41.0.
 DASHBOARD_TYPES = {
-    "ui_base",
-    "ui_page",
-    "ui_link",
-    "ui_group",
-    "ui_theme",
-    "ui_form",
-    "ui_text_input",
-    "ui_number_input",
-    "ui_file_input",
-    "ui_button",
-    "ui_button_group",
-    "ui_dropdown",
-    "ui_radio_group",
-    "ui_slider",
-    "ui_spacer",
-    "ui_switch",
-    "ui_text",
-    "ui_table",
-    "ui_chart",
-    "ui_gauge",
-    "ui_notification",
-    "ui_audio",
-    "ui_markdown",
-    "ui_template",
-    "ui_event",
-    "ui_control",
-    "ui_progress",
+    "ui-base",
+    "ui-page",
+    "ui-link",
+    "ui-group",
+    "ui-theme",
+    "ui-form",
+    "ui-text-input",
+    "ui-number-input",
+    "ui-file-input",
+    "ui-button",
+    "ui-button-group",
+    "ui-dropdown",
+    "ui-radio-group",
+    "ui-slider",
+    "ui-spacer",
+    "ui-switch",
+    "ui-text",
+    "ui-table",
+    "ui-chart",
+    "ui-gauge",
+    "ui-notification",
+    "ui-audio",
+    "ui-markdown",
+    "ui-template",
+    "ui-event",
+    "ui-control",
+    "ui-progress",
 }
 
 DOCUMENTED_TOPICS = {
@@ -97,7 +97,7 @@ def main() -> None:
 
     missing_refs: list[str] = []
     for node in nodes:
-        ref_fields = ["g", "ui", "page"]
+        ref_fields = ["group", "ui", "page"]
         if node["type"] in ("mqtt in", "mqtt out"):
             ref_fields.append("broker")
         for ref_field in ref_fields:
@@ -107,8 +107,8 @@ def main() -> None:
     out(f"config references to missing nodes: {missing_refs or 'none'}")
 
     types_used = {node["type"] for node in nodes}
-    out(f"ui_base present: {'ui_base' in types_used}")
-    out(f"ui_page present: {'ui_page' in types_used}")
+    out(f"ui-base present: {'ui-base' in types_used}")
+    out(f"ui-page present: {'ui-page' in types_used}")
     out(f"mqtt broker config present: {'mqtt-broker' in types_used}")
 
     topics = {
@@ -118,7 +118,7 @@ def main() -> None:
     undocumented = topics - DOCUMENTED_TOPICS
     out(f"topics outside the documented set: {sorted(undocumented) or 'none'}")
 
-    widgets = sorted(t for t in types_used if t.startswith("ui_") and t not in {"ui_base", "ui_page", "ui_group"})
+    widgets = sorted(t for t in types_used if t.startswith("ui-") and t not in {"ui-base", "ui-page", "ui-group"})
     out(f"dashboard widgets: {widgets}")
 
     out("")

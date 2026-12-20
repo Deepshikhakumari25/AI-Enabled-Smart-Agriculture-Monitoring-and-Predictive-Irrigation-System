@@ -195,3 +195,45 @@ production-ready: no physical deployment, no runtime verification of Wokwi,
 Grafana, Node-RED, PostgreSQL or Mosquitto, and no API authentication/TLS.
 Before a visual social-media launch, capture the Wokwi and dashboard
 screenshots on a machine where those services run.
+
+## 17. Post-publication update - visual evidence upgrade
+
+Date: 2026-12-20 (after the initial publication)
+
+### Node-RED runtime investigation
+
+The Node-RED flow was corrected and executed locally with Node-RED 4.1.20 and
+FlowFuse Dashboard 2.0 v1.41.0. Real defects were found in `flows.json`:
+
+- Dashboard node types used underscores (`ui_gauge`) instead of the registered
+  hyphenated types (`ui-gauge`).
+- Widgets referenced their group through `g` instead of `group`.
+- Gauges used Dashboard-1 style `seg1/seg2` instead of a `segments` array.
+- `ui-base` was missing its `path`, and the page had no `ui-theme` reference.
+
+After the fixes the flow deploys, the MQTT broker connects, and live widget
+values arrive over socket.io (soil 34.3 %, 29.7 C, 54.6 % RH, 925 lux from the
+simulator bridge). The dashboard **client UI did not render widgets** in the
+captured browser environment (socket transport errors), so no dashboard
+screenshot is claimed. A genuine Node-RED editor screenshot was captured:
+`screenshots/Node-RED/node-red-editor-flow.png` plus a readable crop.
+
+### Wokwi and Grafana
+
+Unchanged blockers: no Wokwi CLI/account token, and no Docker daemon or
+PostgreSQL for Grafana. No screenshot was fabricated for either.
+
+### Updated graphics
+
+All 7 LinkedIn and all 5 Instagram graphics were regenerated with:
+
+- the genuine Node-RED editor capture (LinkedIn 5, Instagram 4);
+- a genuine FastAPI Swagger UI capture (LinkedIn 7);
+- the actual analytics API output from seeded demo data (LinkedIn 6);
+- observed simulator sensor values, explicitly labelled synthetic
+  (LinkedIn 2, Instagram 2);
+- explicit Wokwi-not-executed labels (LinkedIn 4, Instagram 1 and 3);
+- the pin map and Grafana inventory with runtime-unverified tags.
+
+Validation: 7 LinkedIn at 1200x627, 5 Instagram at 1080x1350, all valid,
+non-blank and distinct (`screenshots/Testing/social-graphics-validation.txt`).
