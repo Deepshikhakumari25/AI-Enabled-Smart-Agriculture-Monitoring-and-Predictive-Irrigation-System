@@ -3,6 +3,12 @@
 Last verification run: 2026-12-20 (Part 1.5 readiness pass)
 Platform: Windows 11, Python 3.14 virtual environment, Node.js 26, PlatformIO 6.2.0
 
+> **Part 2 note:** a fresh publication-readiness run was executed afterwards.
+> Results: 47 backend tests, 5 MQTT integration tests and 3 performance tests
+> passed, and the ESP32 firmware build succeeded; GitHub Actions passed all
+> four CI jobs. Raw logs are `screenshots/Testing/part2-*.txt`; the full
+> publication record is `docs/finalization/final-release-report.md`.
+
 Every result below comes from a command executed in this pass. Raw output and
 exit codes are stored in `screenshots/Testing/`.
 
