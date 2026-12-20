@@ -16,7 +16,8 @@
     "name": "Farm Dashboard",
     "ui": "ui-base-1",
     "path": "/farm",
-    "theme": "ui-theme-1"
+    "theme": "ui-theme-1",
+    "layout": "grid"
   },
   {
     "id": "grp-sensors",
